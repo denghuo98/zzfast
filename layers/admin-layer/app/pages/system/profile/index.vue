@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SystemProfile' })
+
 import { useAuthStore } from '../../../stores/auth'
 import { ADMIN_TOKEN_COOKIE } from '../../../composables/useApi'
 

@@ -15,3 +15,14 @@ dist/
 
 # ZACK 案例（本地开发，不提交 git）
 templates/zack/
+
+# Dependencies
+node_modules/
+
+# Nuxt build/cache
+.nuxt/
+.output/
+.data/
+
+# Playwright screenshots (local debugging)
+playwright/

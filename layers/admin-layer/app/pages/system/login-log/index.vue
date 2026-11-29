@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SystemLoginLog' })
+
 import * as z from 'zod'
 import type { ColumnOption } from '#layers/admin-layer/app/types/table'
 import type { AdminLoginLogItem } from '../../../types/admin-api'

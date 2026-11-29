@@ -46,6 +46,7 @@ export interface AdminUserInfo {
   sex: number
   email: string
   mobile: string
+  roles: AdminRoleRef[]
 }
 
 // ==================== 用户（Member） ====================

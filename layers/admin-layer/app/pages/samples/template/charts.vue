@@ -84,6 +84,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesTemplateCharts' })
+
 definePageMeta({ layout: 'admin' })
 
 const months = ['一月', '二月', '三月', '四月', '五月', '六月']

@@ -62,6 +62,7 @@ export default defineAppConfig({
     ],
     // 主题设置面板默认隐藏，消费者配置 themePanel: true 才在顶栏显示
     themePanel: false,
+    splashScreen: true,
     homeRoute: '/samples/dashboard/workbench',
   } satisfies AdminConfig,
   ui: {

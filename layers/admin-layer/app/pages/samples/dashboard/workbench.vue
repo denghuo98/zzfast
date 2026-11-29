@@ -24,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesDashboardWorkbench' })
+
 definePageMeta({ layout: 'admin' })
 
 const stats = [

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SamplesExamplesSearchForm' })
+
 import * as z from 'zod'
 
 definePageMeta({ layout: 'admin' })

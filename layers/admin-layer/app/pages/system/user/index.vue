@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SystemUser' })
+
 import * as z from 'zod'
 import type { ColumnOption } from '#layers/admin-layer/app/types/table'
 import type { AdminMemberItem, AdminRoleItem } from '../../../types/admin-api'

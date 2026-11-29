@@ -33,6 +33,7 @@ func Admin(ctx g.Ctx, group *ghttp.RouterGroup) {
 			adminController.Menu,
 			adminController.Role,
 			adminController.Member,
+			adminController.Notice,
 			systemController.SysLoginLog,
 			commonController.Upload,
 			adminController.VerifyCode,

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SystemMenu' })
+
 import type { ColumnOption } from '#layers/admin-layer/app/types/table'
 import type { AdminMenuItem } from '../../../types/admin-api'
 

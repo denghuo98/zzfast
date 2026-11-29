@@ -116,6 +116,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesExamplesBasicTable' })
+
 import { h, resolveComponent } from 'vue'
 import type { Column } from '@tanstack/vue-table'
 

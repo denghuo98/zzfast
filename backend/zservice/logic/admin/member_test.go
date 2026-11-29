@@ -1,8 +1,10 @@
 package admin
 
 import (
+	"context"
 	"testing"
 
+	"github.com/gogf/gf/v2/container/garray"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gctx"
@@ -14,6 +16,7 @@ import (
 	"github.com/denghuo98/zzfast/zconsts"
 	"github.com/denghuo98/zzfast/zschema/admin"
 	"github.com/denghuo98/zzfast/zschema/zform"
+	webSchema "github.com/denghuo98/zzfast/zschema/zweb"
 	"github.com/denghuo98/zzfast/zservice"
 
 	_ "github.com/gogf/gf/contrib/drivers/sqlite/v2"
@@ -117,6 +120,78 @@ func cleanupTestDBForMember() {
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS zz_admin_member_role")
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS zz_admin_member")
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS zz_admin_role")
+}
+
+// newMemberTestCtx 创建用于 member Info 测试的登录上下文
+func newMemberTestCtx(memberId int64, username string) context.Context {
+	return context.WithValue(gctx.New(), zconsts.ContextHTTPKey, &webSchema.Context{
+		Data: make(g.Map),
+		User: &webSchema.Identity{
+			Id:       memberId,
+			Username: username,
+		},
+	})
+}
+
+func TestAdminMember_Info(t *testing.T) {
+	gtest.C(t, func(t *gtest.T) {
+		setupTestDBForMember()
+		defer cleanupTestDBForMember()
+
+		ctx := gctx.New()
+		s := &sAdminMember{}
+
+		testRole, err := dao.AdminRole.Ctx(ctx).Where("key", "test_role").One()
+		t.AssertNil(err)
+		testRoleId := testRole["id"].Int64()
+
+		devRole, err := (&sAdminRole{}).Edit(ctx, admin.RoleEditInput{
+			AdminRole: entity.AdminRole{
+				Name:   "开发角色",
+				Key:    "dev_role",
+				Remark: "开发人员角色",
+				Sort:   2,
+				Status: 1,
+			},
+		})
+		t.AssertNil(err)
+
+		memberInput := &admin.MemberEditInput{
+			Username: "info_user",
+			Password: "123456",
+			RealName: "信息用户",
+			RoleIds:  []int64{testRoleId, devRole.Id},
+		}
+		t.AssertNil(err)
+		t.AssertNil(s.Edit(ctx, memberInput))
+
+		info, err := s.Info(newMemberTestCtx(memberInput.Id, "info_user"))
+		t.AssertNil(err)
+		t.AssertNE(info, nil)
+		t.Assert(len(info.Roles), 2)
+		roleKeys := make([]string, 0, len(info.Roles))
+		for _, role := range info.Roles {
+			roleKeys = append(roleKeys, role.Key)
+		}
+		t.Assert(garray.NewStrArrayFrom(roleKeys).Contains("test_role"), true)
+		t.Assert(garray.NewStrArrayFrom(roleKeys).Contains("dev_role"), true)
+
+		orphanMemberInput := &admin.MemberEditInput{
+			Username: "orphan_user",
+			Password: "123456",
+			RealName: "孤儿角色用户",
+		}
+		t.AssertNil(err)
+		t.AssertNil(s.Edit(ctx, orphanMemberInput))
+		_, err = g.DB().Exec(ctx, "INSERT INTO zz_admin_member_role(member_id, role_id) VALUES(?, ?)", orphanMemberInput.Id, 99999)
+		t.AssertNil(err)
+
+		orphanInfo, err := s.Info(newMemberTestCtx(orphanMemberInput.Id, "orphan_user"))
+		t.AssertNil(err)
+		t.AssertNE(orphanInfo, nil)
+		t.Assert(orphanInfo.Roles != nil, true)
+		t.Assert(len(orphanInfo.Roles), 0)
+	})
 }
 
 func TestAdminMember_Edit(t *testing.T) {

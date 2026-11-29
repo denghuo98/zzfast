@@ -1,20 +1,30 @@
-/**
- * v-roles 指令（client plugin）
- *
- * 用法：<UButton v-roles="'admin'"> 或 <UButton v-roles="['admin','super']">
- *
- * 权限控制由后端 Casbin（AdminAuth 中间件）保证，前端角色列表尚未接入，
- * 因此该指令当前默认放行（不移除元素），保留接口供后续接入角色判断。
- */
 import type { Directive, DirectiveBinding } from 'vue'
-
-function check(_el: HTMLElement, _binding: DirectiveBinding<string | string[]>): void {
-  // 预留：接入角色后在此按 OR 语义判断，无权限时 el.parentNode?.removeChild(el)
-}
+import { watch } from 'vue'
+import { usePermission } from '../composables/usePermission'
 
 const rolesDirective: Directive<HTMLElement, string | string[]> = {
-  mounted: check,
-  updated: check,
+  mounted(el, binding) {
+    if (import.meta.server) return
+
+    const { ready, userRoles, hasRole } = usePermission()
+    const updateVisibility = () => {
+      el.style.display = ready.value && hasRole(binding.value) ? '' : 'none'
+    }
+
+    updateVisibility()
+    const stopWatch = watch([ready, userRoles], updateVisibility, { flush: 'post' })
+
+    el.__vRolesStopWatch = stopWatch
+  },
+  updated(el, binding) {
+    if (import.meta.server) return
+
+    const { ready, hasRole } = usePermission()
+    el.style.display = ready.value && hasRole(binding.value) ? '' : 'none'
+  },
+  unmounted(el) {
+    el.__vRolesStopWatch?.()
+  },
 }
 
 export default defineNuxtPlugin((nuxtApp) => {

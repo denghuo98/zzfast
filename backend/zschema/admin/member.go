@@ -70,13 +70,14 @@ type MemberUpdateRoleInput struct {
 
 // LoginMemberInfoOutput 登录用户信息输出
 type LoginMemberInfoOutput struct {
-	Id       int64  `json:"id"       dc:"用户ID"`
-	Username string `json:"username" dc:"账号"`
-	RealName string `json:"realName" dc:"真实姓名"`
-	Avatar   string `json:"avatar" dc:"头像"`
-	Sex      int    `json:"sex" dc:"性别"`
-	Email    string `json:"email" dc:"邮箱"`
-	Mobile   string `json:"mobile" dc:"手机号码"`
+	Id       int64               `json:"id"       dc:"用户ID"`
+	Username string              `json:"username" dc:"账号"`
+	RealName string              `json:"realName" dc:"真实姓名"`
+	Avatar   string              `json:"avatar" dc:"头像"`
+	Sex      int                 `json:"sex" dc:"性别"`
+	Email    string              `json:"email" dc:"邮箱"`
+	Mobile   string              `json:"mobile" dc:"手机号码"`
+	Roles    []*entity.AdminRole `json:"roles" dc:"用户角色列表"`
 }
 
 // MemberListInput 服务层-系统用户列表入参

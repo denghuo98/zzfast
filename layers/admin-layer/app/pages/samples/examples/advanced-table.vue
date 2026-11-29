@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SamplesExamplesAdvancedTable' })
+
 import * as z from 'zod'
 import type { ColumnOption } from '#layers/admin-layer/app/types/table'
 

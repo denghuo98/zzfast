@@ -1,0 +1,38 @@
+{
+  "name": "@zzfast/admin-layer-preview",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3001 --host 0.0.0.0",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 3001",
+    "mock:worker": "msw init public"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^4.8.2",
+    "@unhead/vue": "^2.0.14",
+    "msw": "^2.12.7",
+    "nuxt": "^4.4.6",
+    "pinia": "^3.0.4",
+    "vue-router": "5.5.3"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.161",
+    "@internationalized/date": "^3.12.4",
+    "@tanstack/vue-table": "^8.21.3",
+    "@types/file-saver": "^2.0.7",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "file-saver": "^2.0.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vue": "3.5.46",
+    "vue-tsc": "^3.1.8",
+    "zod": "^4.6.7"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

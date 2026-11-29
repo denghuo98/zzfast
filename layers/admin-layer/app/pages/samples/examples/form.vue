@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SamplesExamplesForm' })
+
 import * as z from 'zod'
 import type { MFormConfig } from '../../../types/form'
 import type { CascadeOption } from '#components/MCascadeSelect.vue'

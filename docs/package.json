@@ -1,0 +1,16 @@
+{
+  "name": "zzfast-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --extends docus",
+    "build": "nuxt build --extends docus",
+    "generate": "nuxt generate --extends docus",
+    "preview": "nuxt preview --extends docus"
+  },
+  "dependencies": {
+    "docus": "^5.15.0",
+    "better-sqlite3": "^13.2.0",
+    "nuxt": "^4.2.2"
+  }
+}

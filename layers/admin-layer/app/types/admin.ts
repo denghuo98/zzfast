@@ -26,6 +26,23 @@ export interface AdminMenuItem {
   hidden?: boolean
 }
 
+/** 后端 /admin/menu/dynamic 返回的菜单项 */
+export interface AdminMenuDynamicItem {
+  name?: string
+  path?: string
+  icon?: string
+  component?: string
+  redirect?: string
+  meta?: {
+    label?: string
+    icon?: string
+    hidden?: boolean
+    sort?: number
+    isRoot?: boolean
+  }
+  children?: AdminMenuDynamicItem[]
+}
+
 /**
  * 管理后台主题配置
  */
@@ -61,6 +78,10 @@ export interface AdminConfig {
   theme: AdminTheme
   /** 是否显示主题设置面板（默认隐藏，配置为 true 才在顶栏显示） */
   themePanel?: boolean
+  /** 是否显示应用初始化启动画面（默认开启，配置为 false 可关闭） */
+  splashScreen?: boolean
   /** 首页路由（访问 /admin 时重定向） */
   homeRoute: string
+  /** 默认布局模式，切换后的选择会持久化到 localStorage */
+  defaultLayout?: 'sidebar' | 'top' | 'mixed'
 }

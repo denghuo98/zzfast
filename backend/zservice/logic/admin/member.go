@@ -52,6 +52,23 @@ func (s *sAdminMember) Info(ctx g.Ctx) (out *adminSchema.LoginMemberInfoOutput, 
 	if mb != nil {
 		out.Sex = mb.Sex
 	}
+
+	memberRoleRelations := make([]*entity.AdminMemberRole, 0)
+	memberRoleCols := dao.AdminMemberRole.Columns()
+	if err = dao.AdminMemberRole.Ctx(ctx).Where(memberRoleCols.MemberId, user.Id).Scan(&memberRoleRelations); err != nil {
+		return nil, gerror.Wrap(err, zconsts.ErrorORM)
+	}
+	roleIds := lo.UniqMap(memberRoleRelations, func(item *entity.AdminMemberRole, _ int) int64 {
+		return item.RoleId
+	})
+	roles := make([]*entity.AdminRole, 0, len(roleIds))
+	if len(roleIds) > 0 {
+		if err = dao.AdminRole.Ctx(ctx).WhereIn(dao.AdminRole.Columns().Id, roleIds).Scan(&roles); err != nil {
+			return nil, gerror.Wrap(err, zconsts.ErrorORM)
+		}
+	}
+	out.Roles = roles
+
 	return out, nil
 }
 

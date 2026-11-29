@@ -47,6 +47,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesDashboardAnalytics' })
+
 definePageMeta({ layout: 'admin' })
 
 const stats = [

@@ -1,0 +1,192 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - status [ref=e72]: ZACK International Education | Cambridge YLE KET PET FCE | IELTS & TOEFL | A-Level & DSE
+    - generic [ref=e3]:
+      - banner [ref=e4]:
+        - generic [ref=e5]:
+          - link "ZACK International Education" [ref=e6] [cursor=pointer]:
+            - /url: /
+            - img "ZACK International Education" [ref=e7]
+          - navigation [ref=e8]:
+            - link "Home" [ref=e73] [cursor=pointer]:
+              - /url: /
+            - link "About Us" [ref=e74] [cursor=pointer]:
+              - /url: /about
+            - link "Courses" [ref=e75] [cursor=pointer]:
+              - /url: /courses
+            - link "Our Teachers" [ref=e76] [cursor=pointer]:
+              - /url: /teachers
+            - link "Student Results" [ref=e77] [cursor=pointer]:
+              - /url: /cases
+            - link "Campuses" [ref=e78] [cursor=pointer]:
+              - /url: /campus
+            - link "News" [ref=e79] [cursor=pointer]:
+              - /url: /news
+            - link "Contact Us" [ref=e80] [cursor=pointer]:
+              - /url: /contact
+            - link "Book Online" [ref=e81] [cursor=pointer]:
+              - /url: /booking
+          - combobox "Language" [ref=e20] [cursor=pointer]:
+            - generic: English
+      - main [ref=e25]:
+        - generic [ref=e26]:
+          - heading "Our Teachers" [level=1] [ref=e27]:
+            - generic [ref=e28]:
+              - generic [ref=e29]: Our
+              - generic [ref=e30]: Teachers
+          - paragraph [ref=e31]: Our IELTS teachers have overseas study backgrounds and an average IELTS score of 8; our international subject teachers have over ten years of teaching experience.
+          - generic [ref=e82]:
+            - heading "Core Founder" [level=2] [ref=e83]:
+              - generic [ref=e84]: Core
+              - generic [ref=e85]: Founder
+            - generic [ref=e91]:
+              - img "Chris Chen" [ref=e93]
+              - generic [ref=e95]:
+                - heading "Chris Chen" [level=3] [ref=e96]
+                - paragraph [ref=e97]: Founder
+                - paragraph [ref=e98]: "Specialism: Core Founder"
+                - paragraph [ref=e99]: Graduate of Shimen High School (Class of 2009); studied in Poland Executive Committee, Shimen Alumni Education Promotion Association Deputy Secretary-General, Nanhai Overseas Students Association Executive Committee, Nanhai Overseas Friendship Association Youth Committee (Overseas Students) Over 10 years in international education, helping students gain admission to G5 universities such as Imperial College London, LSE and UCL, as well as HKU and HKUST.
+          - generic [ref=e100]:
+            - heading "Language Teachers" [level=2] [ref=e101]:
+              - generic [ref=e102]: Language
+              - generic [ref=e103]: Teachers
+            - generic [ref=e104]:
+              - generic [ref=e109]:
+                - img "Marvin" [ref=e111]
+                - generic [ref=e113]:
+                  - heading "Marvin" [level=3] [ref=e114]
+                  - paragraph [ref=e115]: Head of Study Abroad Language Exams
+                  - paragraph [ref=e116]: "Specialism: IELTS"
+                  - paragraph [ref=e117]: Graduate of the University of Manchester; Singapore high school background IELTS overall 8 Strong communicator who adapts practical techniques to each student’s needs; a mentor and friend in class Has trained dozens of students to achieve IELTS Speaking 7 or above
+              - generic [ref=e122]:
+                - img "Alaia Liang" [ref=e124]
+                - generic [ref=e126]:
+                  - heading "Alaia Liang" [level=3] [ref=e127]
+                  - paragraph [ref=e128]: Senior Teacher
+                  - paragraph [ref=e129]: "Specialism: IELTS"
+                  - paragraph [ref=e130]: MSc in TESOL, University of Edinburgh IELTS overall 8; TEM-8 Distinctive, interactive teaching style and strong rapport with students Develops academic skills and critical thinking; each year helps many students achieve high scores and significant progress
+              - generic [ref=e135]:
+                - img "Queenie Chen" [ref=e137]
+                - generic [ref=e139]:
+                  - heading "Queenie Chen" [level=3] [ref=e140]
+                  - paragraph [ref=e141]: Senior Teacher
+                  - paragraph [ref=e142]: "Specialism: IELTS / TOEFL"
+                  - paragraph [ref=e143]: Senior Instructor, Study Abroad Exams Department IELTS overall 8; TOEFL 110 Degree in Translation, Western Sydney University 11 years of exam preparation teaching; rigorous logic and effective test-taking techniques Focuses on grammar and vocabulary, uses flexible and varied materials, and has taught many students scoring IELTS 7+ and TOEFL 100+
+          - generic [ref=e144]:
+            - heading "Young Learner English Teachers" [level=2] [ref=e145]:
+              - generic [ref=e146]: Young
+              - generic [ref=e147]: Learner
+              - generic [ref=e148]: English
+              - generic [ref=e149]: Teachers
+            - generic [ref=e155]:
+              - img "Phoebe" [ref=e157]
+              - generic [ref=e159]:
+                - heading "Phoebe" [level=3] [ref=e160]
+                - paragraph [ref=e161]: Head of Young Learner English
+                - paragraph [ref=e162]: "Specialism: Cambridge Young Learners"
+                - paragraph [ref=e163]: Graduate of George Fox University, USA Former Head of Teaching at an international department, with years of teaching experience Strong English foundation; holds a primary English teaching certificate and Cambridge CELT-S Familiar with Cambridge English teaching, curriculum and assessment (KET, PET, IELTS and more) Rigorous and flexible teaching style, skilled at reviewing student progress and giving targeted guidance
+          - generic [ref=e164]:
+            - heading "International Subject Teachers" [level=2] [ref=e165]:
+              - generic [ref=e166]: International
+              - generic [ref=e167]: Subject
+              - generic [ref=e168]: Teachers
+            - generic [ref=e169]:
+              - generic [ref=e174]:
+                - img "Nicole" [ref=e176]
+                - generic [ref=e178]:
+                  - heading "Nicole" [level=3] [ref=e179]
+                  - paragraph [ref=e180]: International Subjects Teacher
+                  - paragraph [ref=e181]: "Specialism: International Subjects"
+                  - paragraph [ref=e182]: Dual bachelor’s degrees in Finance and Business Management from UIBE; Master’s in Management from Canada 8 years of IPO audit experience with US-listed companies and extensive business and finance case work Multiple publications in international SSCI journals; expertise in English academic logic and argumentative writing Former mentor at an international education institution; designs personalised study plans for foundation building and deeper subject mastery Many past students achieved A*/A and gained offers from UK G5 and Hong Kong’s top eight universities
+              - generic [ref=e187]:
+                - img "Chem Lo Lu Xing" [ref=e189]
+                - generic [ref=e191]:
+                  - heading "Chem Lo Lu Xing" [level=3] [ref=e192]
+                  - paragraph [ref=e193]: Senior Teacher
+                  - paragraph [ref=e194]: "Specialism: Chemistry / International Subjects"
+                  - paragraph [ref=e195]: Over 30 years of full-time school teaching experience, including more than 5 years as principal of an international school in Foshan Over 15 years of private tutoring experience, specialising in HKDSE, IGCSE/A-Level and IB Examiner for HKAL and HKDSE Writes HKDSE-level question banks and mock papers for well-known textbook publishers Over 50% of his DSE Chemistry students achieved Level 5, and 70% achieved Level 4 or above
+              - generic [ref=e200]:
+                - img "Mak Sir" [ref=e202]
+                - generic [ref=e204]:
+                  - heading "Mak Sir" [level=3] [ref=e205]
+                  - paragraph [ref=e206]: Senior Teacher
+                  - paragraph [ref=e207]: "Specialism: Physics / International Subjects"
+                  - paragraph [ref=e208]: Graduate of Caltech, USA, majoring in Physics PGDE, The Chinese University of Hong Kong Former vice-principal of a leading Hong Kong English secondary school, with years of assessment experience at the Hong Kong Examinations and Assessment Authority Over 30 years of international curriculum teaching More than 80% of his A-Level students achieve grade A or above each year
+              - generic [ref=e213]:
+                - img "Sandy" [ref=e215]
+                - generic [ref=e217]:
+                  - heading "Sandy" [level=3] [ref=e218]
+                  - paragraph [ref=e219]: Senior Teacher
+                  - paragraph [ref=e220]: "Specialism: A-Level Maths / Physics"
+                  - paragraph [ref=e221]: MSc in Structural Engineering (Distinction), Imperial College London; First-Class BEng in Civil Engineering, University of Bath Expert in A-Level Maths and Physics Conscientious and approachable, explains concepts from first principles and helps students achieve excellent exam results efficiently
+              - generic [ref=e226]:
+                - img "Danna" [ref=e228]
+                - generic [ref=e230]:
+                  - heading "Danna" [level=3] [ref=e231]
+                  - paragraph [ref=e232]: Senior Teacher
+                  - paragraph [ref=e233]: "Specialism: A-Level Economics"
+                  - paragraph [ref=e234]: Undergraduate in Economics at the University of Cambridge; A* in A-Level Economics, Maths, Further Maths, Geography and Physics Experienced in economics competitions, with Top and High Distinction awards Uses questioning to build a solid theoretical foundation, connects theory with real-world examples and develops a structured knowledge system In the 2023 exam season (9708 new syllabus AS Economics), students scored 80, 80, 85, 85, 90 and 92
+      - contentinfo [ref=e34]:
+        - generic:
+          - img
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - img "ZACK International Education" [ref=e38]
+            - generic [ref=e39]:
+              - heading "Campus Addresses" [level=3] [ref=e235]:
+                - link "Campus Addresses" [ref=e236] [cursor=pointer]:
+                  - /url: /campus
+              - list [ref=e42]:
+                - listitem [ref=e43]:
+                  - link "Qiandeng Lake Venture Town Campus" [ref=e237] [cursor=pointer]:
+                    - /url: /campus#campus-0
+                - listitem [ref=e45]:
+                  - link "Guicheng Denghu Tiandi Campus" [ref=e238] [cursor=pointer]:
+                    - /url: /campus#campus-1
+                - listitem [ref=e47]:
+                  - link "Florence Town Campus" [ref=e239] [cursor=pointer]:
+                    - /url: /campus#campus-2
+                - listitem [ref=e49]:
+                  - link "Xinkai Plaza Campus" [ref=e240] [cursor=pointer]:
+                    - /url: /campus#campus-3
+                - listitem [ref=e51]:
+                  - link "Chancheng Hujing Campus" [ref=e241] [cursor=pointer]:
+                    - /url: /campus#campus-4
+                - listitem [ref=e53]:
+                  - link "Guangzhou Haizhu Campus" [ref=e242] [cursor=pointer]:
+                    - /url: /campus#campus-5
+                - listitem [ref=e55]:
+                  - link "Yingyue Lake Universal City Campus" [ref=e243] [cursor=pointer]:
+                    - /url: /campus#campus-6
+            - generic [ref=e57]:
+              - heading "Contact Us" [level=3] [ref=e244]:
+                - link "Contact Us" [ref=e245] [cursor=pointer]:
+                  - /url: /contact
+              - paragraph [ref=e60]:
+                - 'link "Phone: 185-2095-0234" [ref=e246] [cursor=pointer]':
+                  - /url: /contact
+                - link "Nanhai & Chancheng, Foshan · Haizhu, Guangzhou" [ref=e247] [cursor=pointer]:
+                  - /url: /contact
+              - generic [ref=e63]:
+                - img "ZACK WeChat Support QR Code" [ref=e248]
+                - paragraph [ref=e66]:
+                  - text: Scan to Add
+                  - text: WeChat Support
+          - generic [ref=e67]:
+            - paragraph [ref=e68]: © 2016–2025 ZACK International Education · Aspire with Zeal, Create with Knowledge
+            - generic [ref=e69]:
+              - link "Privacy Policy" [ref=e249] [cursor=pointer]:
+                - /url: /privacy
+              - generic [ref=e71]: ICP Filing No. XXXXXXXX-1
+  - generic:
+    - img
+  - generic [ref=e250]:
+    - button "Toggle Nuxt DevTools" [ref=e251] [cursor=pointer]:
+      - img [ref=e252]
+    - generic "Page load time" [ref=e255]:
+      - generic [ref=e256]: "32"
+      - generic [ref=e257]: ms
+    - button "Toggle Component Inspector" [ref=e259] [cursor=pointer]:
+      - img [ref=e260]
+  - region "Notifications (F8)":
+    - list

@@ -79,6 +79,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesTemplateCalendar' })
+
 import * as z from 'zod'
 import type { MFormConfig } from '../../../types/form'
 

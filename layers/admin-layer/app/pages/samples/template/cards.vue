@@ -306,6 +306,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesTemplateCards' })
+
 definePageMeta({ layout: 'admin' })
 
 const statsCards = [

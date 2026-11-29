@@ -35,6 +35,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'SamplesTemplateBanner' })
+
 definePageMeta({ layout: 'admin' })
 
 const banners = [

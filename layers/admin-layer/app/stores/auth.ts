@@ -60,7 +60,16 @@ export const useAuthStore = defineStore('admin-auth', () => {
     })
 
     setToken(res.token)
-    setUserInfo({ id: res.id, username: res.username, realName: '', avatar: '', sex: 0, email: '', mobile: '' })
+    setUserInfo({
+      id: res.id,
+      username: res.username,
+      realName: '',
+      avatar: '',
+      sex: 0,
+      email: '',
+      mobile: '',
+      roles: [],
+    })
 
     await fetchUserInfo().catch(() => {})
     return res

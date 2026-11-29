@@ -4,15 +4,20 @@
  * 基于 app.config.ts 中的 admin.menu 配置，
  * 提供角色过滤、活跃路径解析、面包屑构建等功能。
  */
-import type { AdminMenuItem } from '../types/admin'
+import type { AdminMenuItem, AdminMenuDynamicItem } from '../types/admin'
+import { useApi } from '../composables/useApi'
+
+const dynamicMenu = ref<AdminMenuItem[] | null>(null)
+const dynamicMenuError = ref<unknown>(null)
+const dynamicMenuLoading = ref(false)
+let dynamicMenuPromise: Promise<boolean> | null = null
 
 export const useAdminMenu = () => {
   const appConfig = useAppConfig()
   const runtimeConfig = useRuntimeConfig()
   const route = useRoute()
 
-  // 原始菜单配置（业务菜单 + 在 exposeSamples=true 时附加 layer 提供的示例菜单）
-  const rawMenu = computed<AdminMenuItem[]>(() => {
+  const staticMenu = computed<AdminMenuItem[]>(() => {
     const admin = appConfig.admin as Record<string, unknown> | undefined
     const business = (admin?.menu as AdminMenuItem[]) ?? []
     const exposeSamples = (runtimeConfig.public.admin as Record<string, unknown> | undefined)?.exposeSamples
@@ -20,6 +25,37 @@ export const useAdminMenu = () => {
     const samples = (admin?.samplesMenu as AdminMenuItem[]) ?? []
     return [...business, ...samples]
   })
+
+  // 动态菜单接口失败或为空时回退静态配置
+  const rawMenu = computed<AdminMenuItem[]>(() => dynamicMenu.value?.length ? dynamicMenu.value : staticMenu.value)
+
+  /** 从后端菜单树刷新动态菜单，失败时返回 false 并保留静态菜单 */
+  async function fetchDynamicMenus(): Promise<boolean> {
+    if (dynamicMenuPromise) return dynamicMenuPromise
+
+    dynamicMenuLoading.value = true
+    dynamicMenuPromise = loadDynamicMenus().finally(() => {
+      dynamicMenuLoading.value = false
+      dynamicMenuPromise = null
+    })
+    return dynamicMenuPromise
+  }
+
+  async function loadDynamicMenus(): Promise<boolean> {
+    try {
+      const api = useApi()
+      const res = await api.get<{ list: AdminMenuDynamicItem[] }>('/admin/menu/dynamic', undefined, 5000)
+      const menus = (res.list ?? []).map(normalizeDynamicMenu)
+      dynamicMenu.value = menus
+      dynamicMenuError.value = null
+      return menus.length > 0
+    } catch (error) {
+      dynamicMenu.value = null
+      dynamicMenuError.value = error
+      if (import.meta.dev) console.warn('[admin] failed to load dynamic menus, falling back to static menu', error)
+      return false
+    }
+  }
 
   // 角色过滤后的菜单项
   const menuItems = computed(() => filterByRoles(rawMenu.value))
@@ -48,11 +84,29 @@ export const useAdminMenu = () => {
   }
 
   return {
+    dynamicMenuLoading,
+    dynamicMenuError,
+    fetchDynamicMenus,
     menuItems,
     activePath,
     breadcrumbs,
     flatMenu,
     isMenuItemActive,
+  }
+}
+
+function normalizeDynamicMenu(item: AdminMenuDynamicItem): AdminMenuItem {
+  const children = (item.children ?? [])
+    .map(normalizeDynamicMenu)
+    .filter(child => !child.hidden)
+
+  const isGroup = !!item.meta?.isRoot || children.some(child => !child.to)
+  return {
+    label: item.meta?.label || item.name || item.path || '未命名菜单',
+    icon: item.meta?.icon || item.icon || undefined,
+    to: isGroup ? undefined : item.path,
+    children: children.length > 0 ? children : undefined,
+    hidden: item.meta?.hidden === true,
   }
 }
 
