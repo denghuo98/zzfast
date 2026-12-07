@@ -16,7 +16,20 @@ export default defineNuxtConfig({
 
   vite: {
     resolve: {
-      dedupe: ['vue', 'vue-router', '@vueuse/core', 'pinia'],
+      dedupe: [
+        'vue',
+        'vue-router',
+        '@vueuse/core',
+        'pinia',
+        '@tiptap/core',
+        '@tiptap/pm',
+        '@tiptap/vue-3',
+        '@tiptap/starter-kit',
+        '@tiptap/extension-emoji',
+        '@tiptap/extension-table',
+        '@tiptap/extension-list',
+        'prosemirror-state',
+      ],
     },
     optimizeDeps: {
       // TipTap 依赖链会从多个入口重复预构建 prosemirror-state，

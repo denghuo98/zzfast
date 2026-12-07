@@ -7,15 +7,33 @@
 import type { AdminMenuItem, AdminMenuDynamicItem } from '../types/admin'
 import { useApi } from '../composables/useApi'
 
-const dynamicMenu = ref<AdminMenuItem[] | null>(null)
-const dynamicMenuError = ref<unknown>(null)
-const dynamicMenuLoading = ref(false)
-let dynamicMenuPromise: Promise<boolean> | null = null
-
 export const useAdminMenu = () => {
   const appConfig = useAppConfig()
   const runtimeConfig = useRuntimeConfig()
   const route = useRoute()
+  const state = useState('admin-dynamic-menu', () => ({
+    menus: null as AdminMenuItem[] | null,
+    error: null as unknown,
+    loading: false,
+    resolved: false,
+  }))
+  const menuReady = useState('admin-dynamic-menu-ready', () => false)
+
+  /** 首屏动态菜单就绪前阻塞路由守卫，避免加载中误判 403 */
+  async function waitForDynamicMenus(): Promise<void> {
+    if (import.meta.server || menuReady.value) return
+    await new Promise<void>((resolve) => {
+      const stop = watch(menuReady, (ready) => {
+        if (!ready) return
+        stop()
+        resolve()
+      })
+    })
+  }
+
+  function markDynamicMenusReady() {
+    menuReady.value = true
+  }
 
   const staticMenu = computed<AdminMenuItem[]>(() => {
     const admin = appConfig.admin as Record<string, unknown> | undefined
@@ -26,35 +44,53 @@ export const useAdminMenu = () => {
     return [...business, ...samples]
   })
 
-  // 动态菜单接口失败或为空时回退静态配置
-  const rawMenu = computed<AdminMenuItem[]>(() => dynamicMenu.value?.length ? dynamicMenu.value : staticMenu.value)
+  // 动态菜单未完成前不展示静态菜单；失败或为空时才回退静态配置
+  const rawMenu = computed<AdminMenuItem[]>(() => {
+    if (!state.value.resolved) return []
+    return state.value.menus?.length ? state.value.menus : staticMenu.value
+  })
 
   /** 从后端菜单树刷新动态菜单，失败时返回 false 并保留静态菜单 */
-  async function fetchDynamicMenus(): Promise<boolean> {
-    if (dynamicMenuPromise) return dynamicMenuPromise
+  async function fetchDynamicMenus(force = false): Promise<boolean> {
+    if (!force && state.value.resolved) return (state.value.menus?.length ?? 0) > 0
+    if (state.value.loading && dynamicMenuPromise) return dynamicMenuPromise
 
-    dynamicMenuLoading.value = true
+    state.value.loading = true
     dynamicMenuPromise = loadDynamicMenus().finally(() => {
-      dynamicMenuLoading.value = false
+      state.value.loading = false
+      state.value.resolved = true
       dynamicMenuPromise = null
     })
-    return dynamicMenuPromise
+    return dynamicMenuPromise!
   }
 
   async function loadDynamicMenus(): Promise<boolean> {
+    const admin = appConfig.admin as Record<string, unknown> | undefined
+    if (admin?.menuUseDynamic === false) {
+      state.value.menus = null
+      state.value.error = null
+      return false
+    }
     try {
       const api = useApi()
       const res = await api.get<{ list: AdminMenuDynamicItem[] }>('/admin/menu/dynamic', undefined, 5000)
       const menus = (res.list ?? []).map(normalizeDynamicMenu)
-      dynamicMenu.value = menus
-      dynamicMenuError.value = null
+      state.value.menus = menus
+      state.value.error = null
       return menus.length > 0
     } catch (error) {
-      dynamicMenu.value = null
-      dynamicMenuError.value = error
+      state.value.menus = null
+      state.value.error = error
       if (import.meta.dev) console.warn('[admin] failed to load dynamic menus, falling back to static menu', error)
       return false
     }
+  }
+
+  /** 未登录或无需加载动态菜单时，显式结束菜单加载状态并回退静态菜单 */
+  function markDynamicMenusResolved() {
+    if (state.value.loading && dynamicMenuPromise) return
+    state.value.loading = false
+    state.value.resolved = true
   }
 
   // 角色过滤后的菜单项
@@ -84,9 +120,14 @@ export const useAdminMenu = () => {
   }
 
   return {
-    dynamicMenuLoading,
-    dynamicMenuError,
+    dynamicMenuLoading: computed(() => state.value.loading),
+    dynamicMenuReady: computed(() => menuReady.value),
+    dynamicMenuResolved: computed(() => menuReady.value && state.value.resolved),
+    dynamicMenuError: computed(() => state.value.error),
     fetchDynamicMenus,
+    markDynamicMenusResolved,
+    markDynamicMenusReady,
+    waitForDynamicMenus,
     menuItems,
     activePath,
     breadcrumbs,
@@ -94,6 +135,8 @@ export const useAdminMenu = () => {
     isMenuItemActive,
   }
 }
+
+let dynamicMenuPromise: Promise<boolean> | null = null
 
 function normalizeDynamicMenu(item: AdminMenuDynamicItem): AdminMenuItem {
   const children = (item.children ?? [])

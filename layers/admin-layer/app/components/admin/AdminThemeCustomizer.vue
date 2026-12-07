@@ -84,5 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAdminThemeStore } from '../../stores/useAdminTheme'
+
 const themeStore = useAdminThemeStore()
 </script>

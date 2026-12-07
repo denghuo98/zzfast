@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { graphic, type EChartsOption } from '../utils/echarts'
-import { useChartOps, useChartComponent, getCssVar } from '../composables/useChart'
+import { useChartOps, useChartComponent, getPrimaryColor } from '../composables/useChart'
 import type { LineChartProps, LineDataItem } from '../types/chart'
 
 defineOptions({ name: 'MLineChart' })
@@ -38,7 +38,7 @@ const isMultipleData = computed(() =>
   Array.isArray(props.data) && props.data.length > 0 && typeof props.data[0] === 'object' && 'name' in props.data[0],
 )
 
-const primaryColor = computed(() => getCssVar('--ui-primary') || '#00704A')
+const primaryColor = computed(() => getPrimaryColor())
 
 const getColor = (custom?: string, index?: number): string => {
   if (custom) return custom
@@ -48,6 +48,7 @@ const getColor = (custom?: string, index?: number): string => {
 
 /** hex → rgba 工具 */
 function hexToRgba(hex: string, alpha: number): string {
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return hex
   const clean = hex.replace('#', '')
   const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean
   const r = parseInt(full.substring(0, 2), 16)

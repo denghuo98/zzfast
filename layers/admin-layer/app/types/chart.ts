@@ -139,3 +139,60 @@ export interface RadarChartProps extends BaseChartProps, InteractionProps {
   indicator?: { name: string; max: number }[]
   data?: RadarDataItem[]
 }
+
+// ─── 横向柱状图 ────────────────────────────────────────
+
+export interface HorizontalBarChartProps extends BaseChartProps, AxisDisplayProps, InteractionProps {
+  /** 数据：单组数值或带 name 的多组数据 */
+  data: number[] | BarDataItem[]
+  /** 类别轴（y 轴）标签 */
+  yAxisData?: string[]
+  barWidth?: string | number
+  stack?: boolean
+  borderRadius?: number | number[]
+}
+
+// ─── 双柱对比图 ────────────────────────────────────────
+
+export interface CompareBarChartProps extends BaseChartProps, AxisDisplayProps, InteractionProps {
+  /** A 组数据 */
+  dataA: number[]
+  /** B 组数据 */
+  dataB: number[]
+  /** 类别轴（x 轴）标签 */
+  xAxisData?: string[]
+  /** A 组图例名称 */
+  nameA?: string
+  /** B 组图例名称 */
+  nameB?: string
+  /** A 组颜色（默认色板第 1 色） */
+  colorA?: string
+  /** B 组颜色（默认色板第 2 色） */
+  colorB?: string
+  barWidth?: string | number
+  borderRadius?: number | number[]
+}
+
+// ─── K 线图 ──────────────────────────────────────────
+
+/** K 线数据：对象数组 */
+export interface KLineDataItem {
+  open: number
+  close: number
+  low: number
+  high: number
+  volume?: number
+}
+
+export interface KLineChartProps extends BaseChartProps, InteractionProps {
+  /** OHLC 数据：[open, close, low, high] 数组或对象数组 */
+  data: number[][] | KLineDataItem[]
+  /** x 轴日期标签（可选，不传时使用索引） */
+  xAxisData?: string[]
+  /** 是否显示成交量副图 */
+  showVolume?: boolean
+  /** 上涨颜色（阳线） */
+  upColor?: string
+  /** 下跌颜色（阴线） */
+  downColor?: string
+}

@@ -10,7 +10,7 @@
 import * as echarts from 'echarts/core'
 
 // 图表类型
-import { BarChart, LineChart, PieChart, ScatterChart, RadarChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart, ScatterChart, RadarChart, CandlestickChart } from 'echarts/charts'
 
 // 组件
 import {
@@ -27,7 +27,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 
 // 注册
 echarts.use([
-  BarChart, LineChart, PieChart, ScatterChart, RadarChart,
+  BarChart, LineChart, PieChart, ScatterChart, RadarChart, CandlestickChart,
   TitleComponent, TooltipComponent, GridComponent, LegendComponent,
   MarkPointComponent, MarkLineComponent,
   CanvasRenderer,

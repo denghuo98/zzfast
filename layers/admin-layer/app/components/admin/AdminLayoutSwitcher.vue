@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 import type { AdminLayoutMode } from '../../stores/useAdminLayout'
+import { useAdminLayoutStore } from '../../stores/useAdminLayout'
 
 const layoutStore = useAdminLayoutStore()
 

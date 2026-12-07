@@ -7,7 +7,6 @@ import type { Editor, JSONContent } from '@tiptap/vue-3'
 import { TaskList, TaskItem } from '@tiptap/extension-list'
 import { TableKit } from '@tiptap/extension-table'
 import { Emoji, gitHubEmojis, shortcodeToEmoji } from '@tiptap/extension-emoji'
-import { CodeBlockShiki } from 'tiptap-extension-code-block-shiki'
 import { ImageUpload } from '~/components/editor/ImageUploadExtension'
 import { mapEditorItems } from '@nuxt/ui/utils/editor'
 import { upperFirst } from 'scule'
@@ -233,13 +232,6 @@ export function useRichText<T extends EditorCustomHandlers>(customHandlers?: T) 
   const EmojiExtension = createEmojiExtension()
 
   const extensions = computed(() => [
-    CodeBlockShiki.configure({
-      defaultTheme: 'material-theme',
-      themes: {
-        light: 'material-theme-lighter',
-        dark: 'material-theme-palenight'
-      }
-    }),
     EmojiExtension,
     ImageUpload,
     TableKit,

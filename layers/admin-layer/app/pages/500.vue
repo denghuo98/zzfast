@@ -12,9 +12,8 @@ const message = computed(() => {
 <template>
   <ZErrorPage
     status-code="500"
-    icon="i-lucide-server-off"
     title="服务器错误"
-    :description="message || '系统处理请求时出现问题，请稍后重试。'"
+    :description="message || '抱歉，服务器出错了'"
   >
     <template #actions>
       <UButton label="返回首页" icon="i-lucide-house" size="lg" to="/" />

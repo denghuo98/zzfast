@@ -97,6 +97,8 @@ export const useTagsViewStore = defineStore('admin-tags-view', () => {
             && typeof item?.title === 'string'
             && typeof item?.affixed === 'boolean'
         })
+        // 过滤历史遗留的无效标签（标题等于路径，如「/」）
+        .filter(tag => tag.title !== tag.path)
         .filter((tag, index, list) => list.findIndex(item => item.path === tag.path) === index)
       : []
 

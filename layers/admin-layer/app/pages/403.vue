@@ -17,8 +17,8 @@ const message = computed(() => {
 
 const description = computed(() => {
   if (message.value) return message.value
-  if (fromPath.value) return `当前账号没有访问 ${fromPath.value} 的权限。`
-  return '当前账号没有访问该页面的权限。'
+  if (fromPath.value) return `当前账号没有访问 ${fromPath.value} 的权限`
+  return '抱歉，您无权访问该页面'
 })
 
 function backToPreviousPage() {
@@ -33,7 +33,6 @@ function backToPreviousPage() {
 <template>
   <ZErrorPage
     status-code="403"
-    icon="i-lucide-lock"
     title="禁止访问"
     :description="description"
   >

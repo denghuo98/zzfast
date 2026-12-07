@@ -9,7 +9,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  logo: 'i-lucide-shield',
+  logo: '',
   title: 'Admin Panel',
 })
 
@@ -20,7 +20,7 @@ const displayTitle = computed(() => props.title || 'Admin Panel')
   <div class="fixed inset-0 z-9999 flex flex-col items-center justify-center gap-6 bg-default">
     <div class="relative flex h-16 w-16 items-center justify-center">
       <span class="absolute inset-0 animate-ping rounded-2xl bg-primary/10" />
-      <UIcon :name="logo" class="relative h-10 w-10 text-primary" />
+      <ZLogo :name="logo" class="relative h-10 w-10 text-primary" />
     </div>
 
     <div class="text-center">

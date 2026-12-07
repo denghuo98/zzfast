@@ -23,6 +23,15 @@ type SiteCaptchaRes struct {
 	Base64 string `json:"base64" dc:"验证码图片"`
 }
 
+// SiteSliderCaptchaReq 获取滑块验证凭证
+type SiteSliderCaptchaReq struct {
+	g.Meta `path:"site/slider-captcha" method:"get" tags:"SYS-00-系统管理" summary:"获取滑块验证凭证"`
+}
+
+type SiteSliderCaptchaRes struct {
+	Id string `json:"id" dc:"滑块凭证ID，登录时通过 cid 字段提交"`
+}
+
 // SiteAccountLoginReq 账号登录
 type SiteAccountLoginReq struct {
 	g.Meta `path:"/site/account/login" method:"post" tags:"SYS-00-系统管理" summary:"账号登录"`

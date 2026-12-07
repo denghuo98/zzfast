@@ -12,9 +12,8 @@ const message = computed(() => {
 <template>
   <ZErrorPage
     status-code="404"
-    icon="i-lucide-search-x"
     title="页面不存在"
-    :description="message || '请检查地址是否正确，或返回首页继续操作。'"
+    :description="message || '抱歉，您访问的页面不存在'"
   >
     <template #actions>
       <UButton label="返回首页" icon="i-lucide-house" size="lg" to="/" />

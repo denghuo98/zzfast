@@ -10,6 +10,7 @@
  * 是 undefined，需退化为纯 JS 实现（@noble/ciphers）。
  */
 import { gcm } from '@noble/ciphers/aes.js'
+import { subtle } from 'uncrypto'
 
 /** 将 Uint8Array 编码为 Base64（兼容 Node SSR 与浏览器） */
 function toBase64(bytes: Uint8Array): string {
@@ -52,4 +53,18 @@ export async function aesGcmEncrypt(plaintext: string, key: string): Promise<str
   result.set(encrypted, nonce.length)
 
   return toBase64(result)
+}
+
+/**
+ * SHA-256 摘要，返回十六进制字符串。
+ *
+ * 使用 uncrypto 的 subtle（Web Crypto 兼容层），在浏览器（含非安全上下文）
+ * 与 Node SSR 下均可用，无需引入新依赖。
+ */
+export async function sha256Hex(text: string): Promise<string> {
+  const data = new TextEncoder().encode(text)
+  const hash = await subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, '0'))
+    .join('')
 }

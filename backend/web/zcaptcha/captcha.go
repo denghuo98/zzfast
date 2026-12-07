@@ -5,6 +5,7 @@ import (
 	"image/color"
 
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/util/grand"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/mojocn/base64Captcha"
 )
@@ -60,4 +61,27 @@ func Verify(id, answer string) bool {
 		return false
 	}
 	return store.Verify(id, gstr.ToLower(answer), true)
+}
+
+// sliderAnswer 滑块凭证通过后服务端保存的固定答案
+const sliderAnswer = "slider-pass"
+
+// NewSlider 签发一个滑块验证凭证。
+
+// 凭证与图形验证码共用同一存储，一次性使用，Verify(id, sliderAnswer) 通过后立即失效。
+func NewSlider(ctx context.Context) (id string) {
+	id = grand.S(32)
+	if err := store.Set(id, sliderAnswer); err != nil {
+		g.Log().Errorf(ctx, "滑块凭证写入失败: %+v", err)
+		return ""
+	}
+	return id
+}
+
+// VerifySlider 校验滑块凭证是否有效。
+func VerifySlider(id string) bool {
+	if id == "" {
+		return false
+	}
+	return store.Verify(id, sliderAnswer, true)
 }

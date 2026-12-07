@@ -23,9 +23,8 @@ function relogin() {
 <template>
   <ZErrorPage
     status-code="401"
-    icon="i-lucide-user-round-x"
     title="未授权"
-    :description="message || '登录状态已失效，请重新登录后继续操作。'"
+    :description="message || '抱歉，登录状态已失效，请重新登录'"
   >
     <template #actions>
       <UButton label="重新登录" icon="i-lucide-log-in" size="lg" @click="relogin" />

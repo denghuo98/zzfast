@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
-    "@nuxt/ui": "^4.8.2",
+    "@nuxt/ui": "4.11.3",
+    "@nuxt/icon": "2.5.1",
     "@pinia/nuxt": "^0.11.3",
     "@tiptap/core": "^3.26.1",
     "@tiptap/extension-emoji": "^3.26.1",
@@ -28,6 +29,7 @@
     "qrcode.vue": "^3.10.0",
     "scule": "^1.3.0",
     "shiki": "^4.3.1",
+    "tailwindcss": "^4.3.5",
     "tiptap-extension-code-block-shiki": "^1.2.0",
     "uncrypto": "^0.1.3",
     "vue-draggable-plus": "^0.6.1",
@@ -35,15 +37,20 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
+    "@iconify-json/lucide": "^1.2.111",
     "nuxt": "^4.4.6",
     "typescript": "^5.9.3"
   },
   "peerDependenciesMeta": {
+    "@iconify-json/lucide": {
+      "optional": true
+    },
     "typescript": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.111",
     "typescript": "^5.9.3"
   },
   "files": [

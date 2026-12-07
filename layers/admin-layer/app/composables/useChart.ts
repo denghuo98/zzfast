@@ -13,6 +13,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
 import { echarts, type EChartsOption } from '../utils/echarts'
+import { useAdminThemeStore } from '../stores/useAdminTheme'
 import type { BaseChartProps, ChartThemeConfig, UseChartOptions } from '../types/chart'
 
 // ─── SSR-safe CSS 变量读取 ─────────────────────────────
@@ -23,6 +24,35 @@ export function getCssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
+/** 主题色名 → Tailwind 500 hex，避免 ECharts 拿到 oklch() 无法解析 */
+const PRIMARY_HEX: Record<string, string> = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  violet: '#8b5cf6',
+  orange: '#f97316',
+  red: '#ef4444',
+  pink: '#ec4899',
+  cyan: '#06b6d4',
+  teal: '#14b8a6',
+  indigo: '#6366f1',
+  emerald: '#10b981',
+  amber: '#f59e0b',
+  rose: '#f43f5e',
+}
+
+/** 图表用主色：优先取设置面板的主题色名并映射为 hex，回退 CSS 变量 */
+export function getPrimaryColor(): string {
+  if (typeof document !== 'undefined') {
+    try {
+      const primary = useAdminThemeStore().primary
+      if (primary && PRIMARY_HEX[primary]) return PRIMARY_HEX[primary]!
+    } catch {
+      // 忽略 store 未就绪
+    }
+  }
+  return getCssVar('--ui-primary') || '#00704A'
+}
+
 // ─── 主题色板 ──────────────────────────────────────────
 
 export function useChartOps(): ChartThemeConfig {
@@ -30,9 +60,9 @@ export function useChartOps(): ChartThemeConfig {
     chartHeight: '16rem',
     fontSize: 13,
     fontColor: '#999',
-    themeColor: getCssVar('--ui-primary') || '#00704A',
+    themeColor: getPrimaryColor(),
     colors: [
-      getCssVar('--ui-primary') || '#00704A',
+      getPrimaryColor(),
       '#4ABEFF',
       '#FFAF20',
       '#FA8A6C',
@@ -101,9 +131,11 @@ export function useChart(options: UseChartOptions = {}) {
   const setupResizeObserver = () => {
     if (observerSetup || !chartRef.value) return
     observerSetup = true
-    if (useResizeObserver) {
-      resizeStop = useResizeObserver(chartRef, () => { requestAnimationResize() })
-    }
+    const observer = useResizeObserver(chartRef, () => { requestAnimationResize() })
+    // @vueuse/core 新版返回 { stop }，旧版直接返回 stop 函数，两种都兼容
+    resizeStop = typeof observer === 'function'
+      ? observer
+      : (observer as { stop?: () => void } | null)?.stop ?? null
   }
 
   // --- 主题 watcher ---
@@ -332,6 +364,9 @@ export function useChartComponent<T extends BaseChartProps>(opts: UseChartCompon
       emptyStateManager.updateStyle()
       updateChart()
     }))
+    // 主题色变化时重新生成图表，避免停留在图表页切换主题后仍显示旧颜色
+    const themeStore = useAdminThemeStore()
+    stopHandles.push(watch(() => themeStore.primary, () => updateChart()))
   }
 
   const setupLifecycle = () => {

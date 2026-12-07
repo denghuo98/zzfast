@@ -1,9 +1,8 @@
-<!-- 富文本编辑器：基于 Nuxt UI UEditor (TipTap v3) + 官方 editor 模板复刻。
-     去掉协作 + AI，图片上传走自建 /api/upload 后端接口。 -->
+<!-- 富文本编辑器：基于 Nuxt UI UEditor (TipTap v3) 的稳定基础版。
+     保留 modelValue/contentType/placeholder/editable/autofocus 等 API，
+     工具栏提供常用格式操作；图片上传等高级扩展在后续版本单独接入。 -->
 <script setup lang="ts">
-import type { EditorCustomHandlers } from '@nuxt/ui'
 import type { Editor } from '@tiptap/core'
-import { CellSelection } from '@tiptap/pm/tables'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -11,58 +10,25 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   editable?: boolean
   autofocus?: boolean
-  /** 自定义上传接口路径，默认 /api/upload */
+  /** 兼容旧 API：暂未启用的上传地址 */
   uploadUrl?: string
-  /** 自定义上传函数，优先级高于 uploadUrl。签名: (file: File) => Promise<{ url: string }> */
+  /** 兼容旧 API：暂未启用的上传函数 */
   uploadHandler?: (file: File) => Promise<{ url: string }>
 }>(), {
   contentType: 'markdown',
-  placeholder: "输入内容，输入 '/' 打开命令菜单...",
+  placeholder: '输入内容...',
   editable: true,
   autofocus: true,
   uploadUrl: '/api/upload',
 })
-
-// 注入上传配置到模块级 composable（TipTap NodeView 不在当前 Vue 组件树内）
-const { setUploadConfig } = useEditorUpload()
-setUploadConfig({ url: props.uploadUrl, handler: props.uploadHandler })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
 const editorRef = useTemplateRef('editorRef')
-
-// Custom handlers
-const customHandlers = {
-  imageUpload: {
-    canExecute: () => true,
-    execute: (editor: Editor) => editor.chain().focus().insertContent({ type: 'imageUpload' }).run(),
-    isActive: (editor: Editor) => editor.isActive('imageUpload'),
-    isDisabled: undefined,
-  },
-  table: {
-    canExecute: (editor: Editor) => editor.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
-    execute: (editor: Editor) => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
-    isActive: (editor: Editor) => editor.isActive('table'),
-    isDisabled: undefined,
-  },
-} satisfies EditorCustomHandlers
-
-const {
-  extensions,
-  emojiItems,
-  mentionItems,
-  suggestionItems,
-  toolbarItems,
-  bubbleToolbarItems,
-  getDragHandleItems,
-  onNodeChange,
-  getImageToolbarItems,
-  getTableToolbarItems,
-} = useRichText(customHandlers)
-
 const content = ref(props.modelValue || '')
+const editorInstance = ref<Editor | null>(null)
 
 watch(() => props.modelValue, (v) => {
   if (v !== undefined && v !== content.value) {
@@ -75,8 +41,6 @@ function onUpdate(value: string) {
   emit('update:modelValue', value)
 }
 
-// Expose for parent access
-const editorInstance = ref<Editor | null>(null)
 function onCreate({ editor }: { editor: Editor }) {
   editorInstance.value = editor
 }
@@ -94,11 +58,8 @@ defineExpose({ editor: editorInstance, getHtml, getMarkdown, getText, clear })
     <div class="border border-default rounded-lg">
       <UEditor
         ref="editorRef"
-        v-slot="{ editor, handlers }"
         :model-value="content"
         :content-type="contentType"
-        :extensions="extensions"
-        :handlers="customHandlers"
         :autofocus="autofocus"
         :editable="editable"
         :placeholder="placeholder"
@@ -110,95 +71,23 @@ defineExpose({ editor: editorInstance, getHtml, getMarkdown, getText, clear })
         @update:model-value="onUpdate"
         @create="onCreate"
       >
-        <!-- Fixed toolbar -->
-        <div class="flex items-center justify-center mb-4">
-          <UEditorToolbar
-            :editor="editor"
-            :items="toolbarItems"
-          />
-        </div>
-
-        <!-- Bubble toolbar (text selection) -->
-        <UEditorToolbar
-          :editor="editor"
-          :items="bubbleToolbarItems"
-          layout="bubble"
-          :should-show="({ editor, view, state }: any) => {
-            if (editor.isActive('imageUpload') || editor.isActive('image') || state.selection instanceof CellSelection) {
-              return false
-            }
-            const { selection } = state
-            return view.hasFocus() && !selection.empty
-          }"
-        >
-          <template #link>
-            <EditorLinkPopover :editor="editor" />
-          </template>
-        </UEditorToolbar>
-
-        <!-- Image bubble toolbar -->
-        <UEditorToolbar
-          :editor="editor"
-          :items="getImageToolbarItems(editor)"
-          layout="bubble"
-          :should-show="({ editor, view }: any) => {
-            return editor.isActive('image') && view.hasFocus()
-          }"
-        />
-
-        <!-- Table bubble toolbar -->
-        <UEditorToolbar
-          :editor="editor"
-          :items="getTableToolbarItems(editor)"
-          layout="bubble"
-          :should-show="({ editor, view }: any) => {
-            return editor.state.selection instanceof CellSelection && view.hasFocus()
-          }"
-        />
-
-        <!-- Menus -->
-        <UEditorEmojiMenu :editor="editor" :items="emojiItems" />
-        <UEditorMentionMenu :editor="editor" :items="mentionItems" />
-        <UEditorSuggestionMenu :editor="editor" :items="suggestionItems" />
-
-        <!-- Drag handle -->
-        <UEditorDragHandle
-          v-slot="{ ui, onClick }"
-          :editor="editor"
-          @node-change="onNodeChange"
-        >
-          <UButton
-            icon="i-lucide-plus"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            :class="ui.handle()"
-            @click="(e: MouseEvent) => {
-              e.stopPropagation()
-              const node = onClick()
-              handlers.suggestion?.execute(editor, { pos: node?.pos }).run()
-            }"
-          />
-
-          <UDropdownMenu
-            v-slot="{ open }"
-            :modal="false"
-            :items="getDragHandleItems(editor)"
-            :content="{ side: 'left' }"
-            :ui="{ content: 'w-48', label: 'text-xs' }"
-            @update:open="editor.chain().setMeta('lockDragHandle', $event).run()"
-          >
-            <UButton
-              color="neutral"
-              variant="ghost"
-              active-variant="soft"
-              size="sm"
-              icon="i-lucide-grip-vertical"
-              :active="open"
-              :class="ui.handle()"
-            />
-          </UDropdownMenu>
-        </UEditorDragHandle>
+        <template #default="{ editor }">
+          <div class="flex flex-wrap items-center gap-1 border-b border-default px-2 py-1.5">
+            <UButton icon="i-lucide-bold" color="neutral" variant="ghost" size="xs" :active="editor.isActive('bold')" active-variant="soft" aria-label="加粗" @click="editor.chain().focus().toggleBold().run()" />
+            <UButton icon="i-lucide-italic" color="neutral" variant="ghost" size="xs" :active="editor.isActive('italic')" active-variant="soft" aria-label="斜体" @click="editor.chain().focus().toggleItalic().run()" />
+            <UButton icon="i-lucide-strikethrough" color="neutral" variant="ghost" size="xs" :active="editor.isActive('strike')" active-variant="soft" aria-label="删除线" @click="editor.chain().focus().toggleStrike().run()" />
+            <UButton icon="i-lucide-code" color="neutral" variant="ghost" size="xs" :active="editor.isActive('code')" active-variant="soft" aria-label="行内代码" @click="editor.chain().focus().toggleCode().run()" />
+            <span class="mx-1 h-4 w-px bg-border" />
+            <UButton icon="i-lucide-heading-2" color="neutral" variant="ghost" size="xs" :active="editor.isActive('heading', { level: 2 })" active-variant="soft" aria-label="标题" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()" />
+            <UButton icon="i-lucide-list" color="neutral" variant="ghost" size="xs" :active="editor.isActive('bulletList')" active-variant="soft" aria-label="无序列表" @click="editor.chain().focus().toggleBulletList().run()" />
+            <UButton icon="i-lucide-list-ordered" color="neutral" variant="ghost" size="xs" :active="editor.isActive('orderedList')" active-variant="soft" aria-label="有序列表" @click="editor.chain().focus().toggleOrderedList().run()" />
+            <UButton icon="i-lucide-text-quote" color="neutral" variant="ghost" size="xs" :active="editor.isActive('blockquote')" active-variant="soft" aria-label="引用" @click="editor.chain().focus().toggleBlockquote().run()" />
+            <UButton icon="i-lucide-square-code" color="neutral" variant="ghost" size="xs" :active="editor.isActive('codeBlock')" active-variant="soft" aria-label="代码块" @click="editor.chain().focus().toggleCodeBlock().run()" />
+            <span class="mx-1 h-4 w-px bg-border" />
+            <UButton icon="i-lucide-undo-2" color="neutral" variant="ghost" size="xs" aria-label="撤销" @click="editor.chain().focus().undo().run()" />
+            <UButton icon="i-lucide-redo-2" color="neutral" variant="ghost" size="xs" aria-label="重做" @click="editor.chain().focus().redo().run()" />
+          </div>
+        </template>
       </UEditor>
     </div>
 

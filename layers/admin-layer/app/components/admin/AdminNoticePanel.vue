@@ -106,6 +106,7 @@
 
 <script setup lang="ts">
 import type { AdminNoticeType } from '../../stores/useAdminNotices'
+import { useAdminNoticesStore } from '../../stores/useAdminNotices'
 
 const noticesStore = useAdminNoticesStore()
 const activeTab = ref<AdminNoticeType>('notification')

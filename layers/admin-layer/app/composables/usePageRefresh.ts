@@ -12,17 +12,29 @@ export function usePageRefresh() {
   async function reload() {
     if (refreshing.value) return
     refreshing.value = true
-    // 卸载页面组件
-    alive.value = false
-    await nextTick()
-    // 重新挂载 → 页面 setup / onMounted 重跑
-    alive.value = true
-    // 顺带刷新 Nuxt data 层（useAsyncData / useFetch）
-    await refreshNuxtData()
-    // 保留短暂动画视觉反馈
-    setTimeout(() => {
-      refreshing.value = false
-    }, 300)
+
+    try {
+      try {
+        // 卸载页面组件
+        alive.value = false
+        await nextTick()
+      } finally {
+        // 即使某个子组件 unmounted 钩子抛错，也必须恢复页面，避免永久空白
+        alive.value = true
+      }
+
+      try {
+        // 顺带刷新 Nuxt data 层（useAsyncData / useFetch）
+        await refreshNuxtData()
+      } catch {
+        // 数据刷新失败不阻断页面恢复
+      }
+    } finally {
+      // 保留短暂动画视觉反馈；放在 finally 确保任何异常都不会让按钮永久 disabled
+      setTimeout(() => {
+        refreshing.value = false
+      }, 300)
+    }
   }
 
   return { alive, refreshing, reload }

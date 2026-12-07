@@ -29,10 +29,23 @@ func (c *cSite) Captcha(ctx g.Ctx, req *commonApi.SiteCaptchaReq) (res *commonAp
 	return
 }
 
+// SliderCaptcha 签发滑块验证凭证。前端滑块拖到底后调用，登录时通过 cid 字段回传。
+func (c *cSite) SliderCaptcha(ctx g.Ctx, req *commonApi.SiteSliderCaptchaReq) (res *commonApi.SiteSliderCaptchaRes, err error) {
+	id := zcaptcha.NewSlider(ctx)
+	if id == "" {
+		return nil, gerror.New("滑块凭证签发失败")
+	}
+	res = new(commonApi.SiteSliderCaptchaRes)
+	res.Id = id
+	return
+}
+
 func (c *cSite) AccountLogin(ctx g.Ctx, req *commonApi.SiteAccountLoginReq) (res *commonApi.SiteAccountLoginRes, err error) {
-	// 验证码(开发环境不验证)
-	if !gmode.IsDevelop() && !zcaptcha.Verify(req.Cid, req.Code) {
-		return nil, gerror.New("验证码错误")
+	// 验证码(开发环境不验证)：优先按滑块凭证校验，否则回退图形验证码
+	if !gmode.IsDevelop() {
+		if !zcaptcha.VerifySlider(req.Cid) && !zcaptcha.Verify(req.Cid, req.Code) {
+			return nil, gerror.New("验证码错误")
+		}
 	}
 
 	out, err := zservice.CommonSite().AccountLogin(ctx, &req.SiteAccountLoginInput)

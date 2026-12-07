@@ -1,33 +1,43 @@
 <script setup lang="ts">
 import { zh_cn } from '@nuxt/ui/locale'
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import { useAdminSettingsStore } from './stores/useAdminSettings'
+import { useAdminThemeStore } from './stores/useAdminTheme'
 
 const appConfig = useAppConfig()
+const { dynamicMenuReady } = useAdminMenu()
+// 主题定制（主题色/圆角/灰度）对所有页面生效，包括 layout:false 的登录/错误页
+useAdminThemeStore().restoreTheme()
 const splashTitle = computed(() =>
   (appConfig.admin as Record<string, unknown> | undefined)?.title as string || 'Admin Panel',
 )
 const splashLogo = computed(() =>
-  (appConfig.admin as Record<string, unknown> | undefined)?.logo as string || 'i-lucide-shield',
+  (appConfig.admin as Record<string, unknown> | undefined)?.logo as string || '',
 )
 const splashEnabled = computed(() =>
   (appConfig.admin as Record<string, unknown> | undefined)?.splashScreen !== false,
 )
-const booting = ref(true)
+const booting = computed(() => splashEnabled.value && !dynamicMenuReady.value)
 
-onMounted(() => {
-  booting.value = false
+// 全局设置（色弱 / 圆角）通过 html 属性下发，SSR 与客户端首屏一致
+const settingsStore = useAdminSettingsStore()
+useHead({
+  htmlAttrs: computed(() => ({
+    class: settingsStore.colorWeak ? 'color-weak' : undefined,
+    style: settingsStore.radius ? `--ui-radius: ${settingsStore.radius}rem` : undefined,
+  })),
 })
 </script>
 
 <template>
   <UApp :locale="zh_cn">
     <NuxtRouteAnnouncer />
-    <NuxtLoadingIndicator color="var(--ui-primary)" :height="3" :duration="1200" :throttle="150">
-      <span class="fixed inset-x-0 top-2 text-center text-xs text-muted">页面加载中...</span>
-    </NuxtLoadingIndicator>
+    <MRouteProgress />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
-    <MSplashScreen v-if="splashEnabled && booting" :logo="splashLogo" :title="splashTitle" />
+    <ClientOnly>
+      <MSplashScreen v-if="booting" :logo="splashLogo" :title="splashTitle" />
+    </ClientOnly>
   </UApp>
 </template>

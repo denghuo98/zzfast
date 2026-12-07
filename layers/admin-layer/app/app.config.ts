@@ -3,7 +3,6 @@ import type { AdminConfig } from './types/admin'
 export default defineAppConfig({
   admin: {
     title: 'Admin Panel',
-    logo: 'i-lucide-shield',
     sidebar: {
       collapsed: false,
       width: 260,
@@ -57,6 +56,15 @@ export default defineAppConfig({
           { label: '文字滚动', to: '/samples/widget/text-scroll' },
           { label: '烟花', to: '/samples/widget/fireworks' },
           { label: '视频播放', to: '/samples/widget/video' },
+          { label: '回到顶部', to: '/samples/widget/back-to-top' },
+          { label: '结果页', to: '/samples/widget/result-page' },
+          { label: '指令', to: '/samples/widget/directives' },
+          { label: '表格行操作', to: '/samples/widget/table-actions' },
+          { label: '页面容器', to: '/samples/widget/page-content' },
+          { label: '屏幕锁定', to: '/samples/widget/screen-lock' },
+          { label: '聊天窗口', to: '/samples/widget/chat-window' },
+          { label: '节日祝福', to: '/samples/widget/festival' },
+          { label: 'WebSocket', to: '/samples/widget/socket' },
         ],
       },
     ],

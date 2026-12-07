@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { graphic, type EChartsOption } from '../utils/echarts'
-import { useChartOps, useChartComponent, getCssVar } from '../composables/useChart'
+import { useChartOps, useChartComponent, getPrimaryColor } from '../composables/useChart'
 import type { BarChartProps, BarDataItem } from '../types/chart'
 
 defineOptions({ name: 'MBarChart' })
@@ -42,8 +42,8 @@ const getColor = (customColor?: string, index?: number) => {
   if (customColor) return customColor
   if (index !== undefined) return resolvedColors.value[index % resolvedColors.value.length]
   return new graphic.LinearGradient(0, 0, 0, 1, [
-    { offset: 0, color: getCssVar('--ui-primary') || '#00704A' },
-    { offset: 1, color: getCssVar('--ui-primary') || '#005739' },
+    { offset: 0, color: getPrimaryColor() },
+    { offset: 1, color: getPrimaryColor() },
   ])
 }
 

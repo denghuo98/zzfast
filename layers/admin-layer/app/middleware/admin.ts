@@ -32,8 +32,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (isWhitelisted(to.path) || usePermission().hasRole('super')) return
 
-  const { menuItems, fetchDynamicMenus } = useAdminMenu()
-  await fetchDynamicMenus()
+  const { menuItems, waitForDynamicMenus } = useAdminMenu()
+  await waitForDynamicMenus()
   if (isMenuPathAllowed(menuItems.value, to.path)) return
 
   return navigateTo({

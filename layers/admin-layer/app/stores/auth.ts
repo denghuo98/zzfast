@@ -44,6 +44,13 @@ export const useAuthStore = defineStore('admin-auth', () => {
     return api.get<{ id: string; base64: string }>('/admin/site/captcha')
   }
 
+  /** 获取滑块验证凭证（拖到底后调用，登录时通过 cid 提交） */
+  async function fetchSliderCaptcha() {
+    const api = useApi()
+    const res = await api.get<{ id: string }>('/admin/site/slider-captcha')
+    return res?.id ?? ''
+  }
+
   /** 登录 */
   async function login(params: { username: string; password: string; cid?: string; code?: string }) {
     const api = useApi()
@@ -57,7 +64,7 @@ export const useAuthStore = defineStore('admin-auth', () => {
       password: encryptedPassword,
       cid: params.cid || '',
       code: params.code || '',
-    })
+    }, { silent: true })
 
     setToken(res.token)
     setUserInfo({
@@ -128,6 +135,7 @@ export const useAuthStore = defineStore('admin-auth', () => {
     setToken,
     setUserInfo,
     fetchCaptcha,
+    fetchSliderCaptcha,
     login,
     fetchUserInfo,
     validateSession,

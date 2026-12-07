@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const components = [
+  { name: 'MTablePlus', path: '/preview/m-table-plus', description: '高级表格、动态筛选、排序、批量编辑和详情表单' },
+  { name: 'Pro Components', path: '/preview/m-pro-components', description: '任务中心、首页卡片、导入导出、条件树、文件预览和屏幕适配' },
   { name: 'MTable', path: '/preview/m-table', description: '列表、状态、选择、固定列、树形与企业工作台' },
   { name: 'MForm', path: '/preview/m-form', description: '校验、反馈、受控、搜索/弹窗和错误边界' },
   { name: 'MSkeleton', path: '/preview/m-skeleton', description: '内置骨架、密度参数、自定义与首屏切换' },

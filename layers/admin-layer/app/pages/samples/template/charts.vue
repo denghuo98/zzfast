@@ -80,6 +80,41 @@
         <MRadarChart height="16rem" :indicator="radarIndicator" :data="radarData" show-legend />
       </UCard>
     </div>
+
+    <!-- 横向柱状图 -->
+    <UCard>
+      <template #header>
+        <h3 class="font-semibold">横向柱状图 — 单组 / 多组堆叠</h3>
+      </template>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <MHorizontalBarChart height="16rem" :data="horizontalData" :y-axis-data="regions" />
+        <MHorizontalBarChart height="16rem" :data="horizontalStackedData" :y-axis-data="regions" :stack="true" show-legend />
+      </div>
+    </UCard>
+
+    <!-- 双柱对比图 -->
+    <UCard>
+      <template #header>
+        <h3 class="font-semibold">双柱对比图</h3>
+      </template>
+      <MCompareBarChart
+        height="16rem"
+        :data-a="compareA"
+        :data-b="compareB"
+        :x-axis-data="months"
+        name-a="本年"
+        name-b="去年"
+        show-legend
+      />
+    </UCard>
+
+    <!-- K 线图 -->
+    <UCard>
+      <template #header>
+        <h3 class="font-semibold">K 线图 — candlestick + 成交量</h3>
+      </template>
+      <MKLineChart height="20rem" :data="klineData" :x-axis-data="klineDates" show-volume />
+    </UCard>
   </div>
 </template>
 
@@ -137,5 +172,37 @@ const radarIndicator = [
 const radarData = [
   { name: '预算分配', value: [80, 90, 85, 70, 95, 75] },
   { name: '实际开销', value: [70, 85, 80, 65, 90, 70] },
+]
+
+const regions = ['华东', '华南', '华北', '西南', '西北']
+
+const horizontalData = [320, 280, 260, 200, 160]
+
+const horizontalStackedData = [
+  { name: '线上', data: [180, 150, 140, 100, 80], stack: 'total' },
+  { name: '线下', data: [90, 80, 70, 60, 50], stack: 'total' },
+  { name: '渠道', data: [50, 50, 50, 40, 30], stack: 'total' },
+]
+
+const compareA = [120, 200, 150, 80, 70, 110]
+const compareB = [90, 140, 170, 100, 60, 95]
+
+const klineDates = ['11-01', '11-04', '11-05', '11-06', '11-07', '11-08', '11-11', '11-12', '11-13', '11-14', '11-15', '11-18', '11-19', '11-20']
+
+const klineData = [
+  { open: 20, close: 23, low: 19.5, high: 23.5, volume: 12000 },
+  { open: 23, close: 22, low: 21.5, high: 23.8, volume: 9800 },
+  { open: 22, close: 25, low: 21.8, high: 25.2, volume: 14500 },
+  { open: 25, close: 24.2, low: 23.9, high: 25.6, volume: 11200 },
+  { open: 24.2, close: 26.8, low: 24, high: 27, volume: 16800 },
+  { open: 26.8, close: 26, low: 25.5, high: 27.2, volume: 13500 },
+  { open: 26, close: 28.5, low: 25.8, high: 28.8, volume: 19200 },
+  { open: 28.5, close: 27.6, low: 27.2, high: 29, volume: 15600 },
+  { open: 27.6, close: 29.8, low: 27.4, high: 30, volume: 20400 },
+  { open: 29.8, close: 31.2, low: 29.5, high: 31.5, volume: 22800 },
+  { open: 31.2, close: 30.4, low: 30, high: 31.6, volume: 17600 },
+  { open: 30.4, close: 32.6, low: 30.2, high: 32.8, volume: 24600 },
+  { open: 32.6, close: 31.8, low: 31.4, high: 33, volume: 18900 },
+  { open: 31.8, close: 34, low: 31.5, high: 34.2, volume: 26000 },
 ]
 </script>

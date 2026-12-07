@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
+import { createVersionedStorage } from '../utils/storage/versionedStorage'
 
 export type AdminThemeRadius = 'small' | 'medium' | 'large'
 export type AdminThemeGray = 'cool' | 'warm' | 'neutral'
@@ -61,16 +62,12 @@ function isThemePrimary(value: unknown): value is AdminThemePrimary {
   return adminThemePrimaryColors.includes(value as AdminThemePrimary)
 }
 
-function parseState(value: string | null): Partial<AdminThemeState> | null {
-  if (!value) return null
+function isAdminThemeRadius(value: unknown): value is AdminThemeRadius {
+  return value === 'small' || value === 'medium' || value === 'large'
+}
 
-  try {
-    const state = JSON.parse(value) as Partial<AdminThemeState>
-    return state && typeof state === 'object' ? state : null
-  }
-  catch {
-    return null
-  }
+function isAdminThemeGray(value: unknown): value is AdminThemeGray {
+  return value === 'cool' || value === 'warm' || value === 'neutral'
 }
 
 export const useAdminThemeStore = defineStore('admin-theme', () => {
@@ -82,6 +79,21 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
     ? 'small'
     : appConfig.ui.radius === 0.75 ? 'large' : 'medium'
 
+  // 版本化存储：旧版为无版本包装的扁平 { primary, radius, gray }，迁移到 version 1
+  const themeStorage = createVersionedStorage<AdminThemeState>({
+    key: ADMIN_THEME_STORAGE_KEY,
+    version: 1,
+    defaultValue: { primary: defaultPrimary, radius: defaultRadius, gray: 'neutral' },
+    migrate(oldValue) {
+      const old = (oldValue ?? {}) as Partial<AdminThemeState>
+      return {
+        primary: isThemePrimary(old.primary) ? old.primary : defaultPrimary,
+        radius: isAdminThemeRadius(old.radius) ? old.radius : defaultRadius,
+        gray: isAdminThemeGray(old.gray) ? old.gray : 'neutral',
+      }
+    },
+  })
+
   const primary = ref<AdminThemePrimary>(defaultPrimary)
   const radius = ref<AdminThemeRadius>(defaultRadius)
   const gray = ref<AdminThemeGray>('neutral')
@@ -91,18 +103,25 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
     appConfig.ui.colors.primary = primary.value
     appConfig.ui.colors.neutral = GRAY_VALUES[gray.value]
     appConfig.ui.radius = RADIUS_VALUES[radius.value]
+    // Nuxt UI 运行时圆角来自 CSS 变量，同步写入确保主题定制立即生效
+    if (import.meta.client) {
+      document.documentElement.style.setProperty('--ui-radius', `${RADIUS_VALUES[radius.value]}rem`)
+    }
   }
 
   function restoreTheme() {
     if (!import.meta.client) return
+    if (!themeStorage.has()) {
+      // 没有持久化数据时也应用一次，确保 --ui-radius 与主题 store 的默认值一致
+      applyTheme()
+      return
+    }
 
-    const state = parseState(localStorage.getItem(ADMIN_THEME_STORAGE_KEY))
-    if (!state) return
-
+    const state = themeStorage.get()
     isRestoring = true
-    if (isThemePrimary(state.primary)) primary.value = state.primary
-    if (state.radius === 'small' || state.radius === 'medium' || state.radius === 'large') radius.value = state.radius
-    if (state.gray === 'cool' || state.gray === 'warm' || state.gray === 'neutral') gray.value = state.gray
+    primary.value = isThemePrimary(state.primary) ? state.primary : defaultPrimary
+    radius.value = isAdminThemeRadius(state.radius) ? state.radius : defaultRadius
+    gray.value = isAdminThemeGray(state.gray) ? state.gray : 'neutral'
     isRestoring = false
   }
 
@@ -128,12 +147,11 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
     applyTheme()
     if (isRestoring) return
 
-    const state: AdminThemeState = {
+    themeStorage.set({
       primary: primary.value,
       radius: radius.value,
       gray: gray.value,
-    }
-    localStorage.setItem(ADMIN_THEME_STORAGE_KEY, JSON.stringify(state))
+    })
   }, { flush: 'sync' })
 
   return {
