@@ -37,6 +37,11 @@ jobs:
         working-directory: ./docs
         run: pnpm install --frozen-lockfile
 
+      # docs 复用 admin-layer 的组件与 store，必须同时安装 layer 依赖
+      - name: Install admin-layer dependencies
+        working-directory: ./layers/admin-layer
+        run: pnpm install --frozen-lockfile
+
       - name: Build docs
         working-directory: ./docs
         env:
