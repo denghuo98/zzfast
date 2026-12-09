@@ -45,7 +45,7 @@ watch(() => route.path, (path) => {
     <!-- 一级菜单图标列 -->
     <nav
       class="flex w-16 shrink-0 flex-col items-center gap-1 border-e py-3"
-      :class="light ? 'border-default bg-default' : 'border-neutral-800 bg-neutral-900'"
+      :class="light ? 'border-default bg-elevated/25' : 'border-neutral-800 bg-neutral-900'"
       aria-label="一级菜单"
     >
       <button
@@ -65,7 +65,7 @@ watch(() => route.path, (path) => {
     </nav>
 
     <!-- 二级菜单列 -->
-    <div class="min-w-0 flex-1 overflow-y-auto no-scrollbar px-2 py-3" :class="light ? 'bg-default' : 'bg-neutral-900'">
+    <div class="min-w-0 flex-1 overflow-y-auto no-scrollbar px-2 py-3" :class="light ? 'bg-elevated/25' : 'bg-neutral-900'">
       <UNavigationMenu
         v-if="menuResolved && subItems.length"
         :items="subItems"

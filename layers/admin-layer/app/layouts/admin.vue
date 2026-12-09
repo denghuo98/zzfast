@@ -170,7 +170,7 @@ const sidebarClass = computed(() => {
   const useDark = layoutStore.menuStyle === 'dark' || (layoutStore.menuStyle === 'design' && isDark)
   if (useDark) return 'dark bg-neutral-900'
   if (layoutStore.menuStyle === 'light') return 'bg-default text-default'
-  return isDark ? 'dark bg-neutral-900' : 'bg-default text-default'
+  return isDark ? 'dark bg-elevated/25' : 'bg-elevated/25 text-default'
 })
 
 layoutStore.restoreLayout()
