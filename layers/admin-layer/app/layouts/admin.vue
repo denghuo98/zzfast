@@ -85,7 +85,7 @@
                     @logout="handleLogout"
                   />
                 </ClientOnly>
-                <MThemePanel v-if="showThemePanel" class="text-muted" />
+                <AdminThemeCustomizer v-if="showThemePanel" class="text-muted" />
                 <UButton
                   color="neutral"
                   variant="ghost"
