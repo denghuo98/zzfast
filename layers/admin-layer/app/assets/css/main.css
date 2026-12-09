@@ -21,12 +21,6 @@
   --color-green-700: #003d28;
   --color-green-800: #002417;
   --color-green-900: #002417;
-
-  /* slate 深色阶覆写：与 bg-gray-950（oklch(21% 0.034 264.665)）统一，
-     消除原生 slate 的蓝色底调，与 sidebar dark bg-gray-950 形成一体。 */
-  --color-slate-800: oklch(27.9% 0.02 264);
-  --color-slate-900: oklch(21% 0.034 264.665);
-  --color-slate-950: oklch(15% 0.025 264);
 }
 
 /* 侧边栏菜单选中项背景色 */

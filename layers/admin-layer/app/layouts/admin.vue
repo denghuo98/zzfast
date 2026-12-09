@@ -16,7 +16,7 @@
       :ui="{ body: 'no-scrollbar' }"
     >
       <template #header>
-        <AdminSidebarHeader :collapsed="sidebarCompact" :light="!sidebarClass.includes('dark')" />
+        <AdminSidebarHeader :collapsed="sidebarCompact" />
       </template>
 
       <template #default>
@@ -168,9 +168,9 @@ onMounted(() => { colorModeReady.value = true })
 const sidebarClass = computed(() => {
   const isDark = colorModeReady.value && colorMode.value === 'dark'
   const useDark = layoutStore.menuStyle === 'dark' || (layoutStore.menuStyle === 'design' && isDark)
-  if (useDark) return 'dark bg-slate-900'
+  if (useDark) return 'dark bg-neutral-900'
   if (layoutStore.menuStyle === 'light') return 'bg-default text-default'
-  return isDark ? 'dark bg-slate-900' : 'bg-default text-default'
+  return isDark ? 'dark bg-neutral-900' : 'bg-default text-default'
 })
 
 layoutStore.restoreLayout()

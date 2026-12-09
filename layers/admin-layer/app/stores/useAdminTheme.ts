@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { createVersionedStorage } from '../utils/storage/versionedStorage'
 
 export type AdminThemeRadius = 'small' | 'medium' | 'large'
-export type AdminThemeGray = 'cool' | 'warm' | 'neutral'
+export type AdminThemeGray = 'cool' | 'warm' | 'neutral' | 'zinc'
 
 interface AdminThemeState {
   primary: string
@@ -56,6 +56,14 @@ const GRAY_VALUES: Record<AdminThemeGray, string> = {
   cool: 'slate',
   warm: 'stone',
   neutral: 'neutral',
+  zinc: 'zinc',
+}
+
+const NEUTRAL_TO_GRAY: Record<string, AdminThemeGray> = {
+  slate: 'cool',
+  stone: 'warm',
+  neutral: 'neutral',
+  zinc: 'zinc',
 }
 
 function isThemePrimary(value: unknown): value is AdminThemePrimary {
@@ -67,7 +75,7 @@ function isAdminThemeRadius(value: unknown): value is AdminThemeRadius {
 }
 
 function isAdminThemeGray(value: unknown): value is AdminThemeGray {
-  return value === 'cool' || value === 'warm' || value === 'neutral'
+  return typeof value === 'string' && value in GRAY_VALUES
 }
 
 export const useAdminThemeStore = defineStore('admin-theme', () => {
@@ -78,25 +86,26 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
   const defaultRadius = appConfig.ui.radius === 0.25
     ? 'small'
     : appConfig.ui.radius === 0.75 ? 'large' : 'medium'
+  const defaultGray: AdminThemeGray = NEUTRAL_TO_GRAY[String(appConfig.ui.colors?.neutral ?? '')] ?? 'neutral'
 
   // 版本化存储：旧版为无版本包装的扁平 { primary, radius, gray }，迁移到 version 1
   const themeStorage = createVersionedStorage<AdminThemeState>({
     key: ADMIN_THEME_STORAGE_KEY,
     version: 1,
-    defaultValue: { primary: defaultPrimary, radius: defaultRadius, gray: 'neutral' },
+    defaultValue: { primary: defaultPrimary, radius: defaultRadius, gray: defaultGray },
     migrate(oldValue) {
       const old = (oldValue ?? {}) as Partial<AdminThemeState>
       return {
         primary: isThemePrimary(old.primary) ? old.primary : defaultPrimary,
         radius: isAdminThemeRadius(old.radius) ? old.radius : defaultRadius,
-        gray: isAdminThemeGray(old.gray) ? old.gray : 'neutral',
+        gray: isAdminThemeGray(old.gray) ? old.gray : defaultGray,
       }
     },
   })
 
   const primary = ref<AdminThemePrimary>(defaultPrimary)
   const radius = ref<AdminThemeRadius>(defaultRadius)
-  const gray = ref<AdminThemeGray>('neutral')
+  const gray = ref<AdminThemeGray>(defaultGray)
   let isRestoring = false
 
   function applyTheme() {
@@ -121,7 +130,7 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
     isRestoring = true
     primary.value = isThemePrimary(state.primary) ? state.primary : defaultPrimary
     radius.value = isAdminThemeRadius(state.radius) ? state.radius : defaultRadius
-    gray.value = isAdminThemeGray(state.gray) ? state.gray : 'neutral'
+    gray.value = isAdminThemeGray(state.gray) ? state.gray : defaultGray
     isRestoring = false
   }
 
@@ -140,7 +149,7 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
   function resetTheme() {
     primary.value = defaultPrimary
     radius.value = defaultRadius
-    gray.value = 'neutral'
+    gray.value = defaultGray
   }
 
   watch([primary, radius, gray], () => {
@@ -167,6 +176,7 @@ export const useAdminThemeStore = defineStore('admin-theme', () => {
     ],
     grayOptions: [
       { label: '冷灰', value: 'cool' },
+      { label: '锌灰', value: 'zinc' },
       { label: '中性', value: 'neutral' },
       { label: '暖灰', value: 'warm' },
     ],

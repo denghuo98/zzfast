@@ -45,7 +45,7 @@ watch(() => route.path, (path) => {
     <!-- 一级菜单图标列 -->
     <nav
       class="flex w-16 shrink-0 flex-col items-center gap-1 border-e py-3"
-      :class="light ? 'border-default bg-default' : 'border-slate-800 bg-slate-900'"
+      :class="light ? 'border-default bg-default' : 'border-neutral-800 bg-neutral-900'"
       aria-label="一级菜单"
     >
       <button
@@ -54,7 +54,7 @@ watch(() => route.path, (path) => {
         type="button"
         class="flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-[10px] transition-colors"
         :class="[
-          index === activeTopIndex ? 'bg-primary/15 text-primary' : (light ? 'text-muted hover:bg-elevated hover:text-highlighted' : 'text-slate-400 hover:bg-white/5 hover:text-white'),
+          index === activeTopIndex ? 'bg-primary/15 text-primary' : (light ? 'text-muted hover:bg-elevated hover:text-highlighted' : 'text-neutral-400 hover:bg-white/5 hover:text-highlighted'),
         ]"
         :aria-label="item.label"
         :title="item.label"
@@ -65,19 +65,19 @@ watch(() => route.path, (path) => {
     </nav>
 
     <!-- 二级菜单列 -->
-    <div class="min-w-0 flex-1 overflow-y-auto no-scrollbar px-2 py-3" :class="light ? 'bg-default' : 'bg-slate-900'">
+    <div class="min-w-0 flex-1 overflow-y-auto no-scrollbar px-2 py-3" :class="light ? 'bg-default' : 'bg-neutral-900'">
       <UNavigationMenu
         v-if="menuResolved && subItems.length"
         :items="subItems"
         orientation="vertical"
         highlight
-        :class="light ? 'text-default' : 'text-slate-300'"
+        :class="light ? 'text-default' : 'text-neutral-300'"
         :ui="{ link: 'text-sm py-2.5' }"
       />
       <div v-else-if="!menuResolved" class="space-y-2 px-1" aria-label="菜单加载中">
         <USkeleton v-for="index in 4" :key="index" class="h-8 w-full" />
       </div>
-      <p v-else class="px-2 text-xs" :class="light ? 'text-muted' : 'text-slate-500'">暂无二级菜单</p>
+      <p v-else class="px-2 text-xs" :class="light ? 'text-muted' : 'text-neutral-500'">暂无二级菜单</p>
     </div>
   </div>
 </template>
