@@ -79,6 +79,7 @@ func initTables(ctx g.Ctx, dbType string) error {
 		"zz_sys_request_log":     getCreateTableSQL("sys_request_log", dbType),
 		"zz_sys_attachment":      getCreateTableSQL("sys_attachment", dbType),
 		"zz_sys_verify_code_log": getCreateTableSQL("sys_verify_code_log", dbType),
+		"zz_sys_change_history":  getCreateTableSQL("sys_change_history", dbType),
 	}
 
 	for tableName, sql := range tables {
@@ -96,6 +97,17 @@ func initTables(ctx g.Ctx, dbType string) error {
 	if dbType == "sqlite" {
 		if _, err := g.DB().Exec(ctx, "CREATE INDEX IF NOT EXISTS idx_sys_verify_code_log_scene_mobile ON zz_sys_verify_code_log (scene, mobile, created_at)"); err != nil {
 			return fmt.Errorf("创建验证码日志索引失败: %w", err)
+		}
+		changeHistoryIndexes := []string{
+			"CREATE INDEX IF NOT EXISTS idx_change_history_biz ON zz_sys_change_history (biz_type, biz_id, created_at)",
+			"CREATE INDEX IF NOT EXISTS idx_change_history_batch ON zz_sys_change_history (batch_id)",
+			"CREATE INDEX IF NOT EXISTS idx_change_history_created ON zz_sys_change_history (created_at)",
+			"CREATE INDEX IF NOT EXISTS idx_change_history_operator ON zz_sys_change_history (operator_id)",
+		}
+		for _, indexSQL := range changeHistoryIndexes {
+			if _, err := g.DB().Exec(ctx, indexSQL); err != nil {
+				return fmt.Errorf("创建变更历史索引失败: %w", err)
+			}
 		}
 	}
 
@@ -127,6 +139,8 @@ func getCreateTableSQL(tableKey, dbType string) string {
 			return createSysAttachmentTableSQL
 		case "sys_verify_code_log":
 			return createSysVerifyCodeLogTableSQL
+		case "sys_change_history":
+			return createSysChangeHistoryTableSQL
 		}
 	case "sqlite":
 		switch tableKey {
@@ -150,6 +164,8 @@ func getCreateTableSQL(tableKey, dbType string) string {
 			return createSysAttachmentTableSQLite
 		case "sys_verify_code_log":
 			return createSysVerifyCodeLogTableSQLite
+		case "sys_change_history":
+			return createSysChangeHistoryTableSQLite
 		}
 	}
 	return ""

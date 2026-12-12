@@ -179,3 +179,28 @@ CREATE TABLE zz_sys_verify_code_log (
   KEY idx_scene_mobile_created (scene, mobile, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统_验证码日志';
 `
+
+var createSysChangeHistoryTableSQL = `
+CREATE TABLE zz_sys_change_history (
+  id bigint NOT NULL AUTO_INCREMENT COMMENT '历史ID',
+  batch_id varchar(64) NOT NULL DEFAULT '' COMMENT '批次ID',
+  biz_type varchar(64) NOT NULL DEFAULT '' COMMENT '业务类型',
+  biz_id varchar(64) NOT NULL DEFAULT '' COMMENT '业务ID',
+  biz_title varchar(255) DEFAULT '' COMMENT '业务标题',
+  action varchar(16) NOT NULL DEFAULT '' COMMENT '操作类型：create/update/delete',
+  diff json DEFAULT NULL COMMENT '数据变更差异',
+  operator_id bigint DEFAULT '0' COMMENT '操作人ID',
+  operator_name varchar(64) DEFAULT '' COMMENT '操作人账号',
+  operator_real_name varchar(64) DEFAULT '' COMMENT '操作人姓名',
+  operator_avatar varchar(255) DEFAULT '' COMMENT '操作人头像',
+  ip varchar(64) DEFAULT '' COMMENT '客户端IP',
+  user_agent varchar(512) DEFAULT '' COMMENT 'UA信息',
+  request_id varchar(64) DEFAULT '' COMMENT '请求ID',
+  created_at datetime DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (id) USING BTREE,
+  KEY idx_biz (biz_type, biz_id, created_at),
+  KEY idx_batch (batch_id),
+  KEY idx_created (created_at),
+  KEY idx_operator (operator_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='系统_数据变更历史';
+`

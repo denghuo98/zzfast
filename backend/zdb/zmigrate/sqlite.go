@@ -160,3 +160,23 @@ CREATE TABLE IF NOT EXISTS zz_sys_verify_code_log (
   created_at TEXT DEFAULT (datetime('now','localtime'))
 );
 `
+
+var createSysChangeHistoryTableSQLite = `
+CREATE TABLE IF NOT EXISTS zz_sys_change_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_id TEXT NOT NULL DEFAULT '',
+  biz_type TEXT NOT NULL DEFAULT '',
+  biz_id TEXT NOT NULL DEFAULT '',
+  biz_title TEXT DEFAULT '',
+  action TEXT NOT NULL DEFAULT '',
+  diff TEXT,
+  operator_id INTEGER DEFAULT 0,
+  operator_name TEXT DEFAULT '',
+  operator_real_name TEXT DEFAULT '',
+  operator_avatar TEXT DEFAULT '',
+  ip TEXT DEFAULT '',
+  user_agent TEXT DEFAULT '',
+  request_id TEXT DEFAULT '',
+  created_at TEXT
+);
+`

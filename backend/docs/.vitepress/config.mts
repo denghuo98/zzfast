@@ -37,6 +37,7 @@ export default defineConfig({
             { text: 'Service 开发', link: '/development-manual/service' },
             { text: '数据库操作', link: '/development-manual/database' },
             { text: '配置管理', link: '/development-manual/configuration' },
+            { text: '数据变更历史', link: '/development-manual/change-history' },
             { text: 'API 参考', link: '/development-manual/api' }
           ]
         }

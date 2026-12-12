@@ -86,7 +86,7 @@ const columns: ColumnOption<AdminMemberItem>[] = [
   { accessorKey: 'roles', header: '角色', useSlot: true },
   { accessorKey: 'status', header: '状态', useSlot: true, width: 90 },
   { accessorKey: 'createdAt', header: '创建时间', width: 170 },
-  { accessorKey: 'actions', header: '操作', useSlot: true, width: 200, fixed: 'right' },
+  { accessorKey: 'actions', header: '操作', useSlot: true, width: 280, fixed: 'right' },
 ]
 
 // ==================== 编辑弹窗 ====================
@@ -174,6 +174,16 @@ async function resetPassword(row: AdminMemberItem) {
   await api.post('/admin/member/reset-pwd', { id: row.id })
   toast.add({ title: '已重置为默认密码', color: 'success' })
 }
+
+// ==================== 修改历史 ====================
+
+const historyOpen = ref(false)
+const historyBizId = ref<string | number>('')
+
+function openHistory(row: AdminMemberItem) {
+  historyBizId.value = row.id
+  historyOpen.value = true
+}
 </script>
 
 <template>
@@ -212,6 +222,7 @@ async function resetPassword(row: AdminMemberItem) {
         <template #actions-data="{ row }">
           <div class="flex gap-1">
             <UButton size="xs" variant="ghost" color="primary" @click="openEdit(row.original)">编辑</UButton>
+            <UButton size="xs" variant="ghost" color="neutral" icon="i-lucide-history" @click="openHistory(row.original)">修改历史</UButton>
             <UButton size="xs" variant="ghost" color="warning" @click="resetPassword(row.original)">重置密码</UButton>
             <UButton size="xs" variant="ghost" color="error" @click="remove(row.original)">删除</UButton>
           </div>
@@ -255,5 +266,11 @@ async function resetPassword(row: AdminMemberItem) {
         </div>
       </template>
     </UModal>
+
+    <MChangeHistory
+      v-model:open="historyOpen"
+      biz-type="admin_member"
+      :biz-id="historyBizId"
+    />
   </div>
 </template>

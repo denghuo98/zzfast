@@ -151,3 +151,25 @@ CREATE TABLE `zz_sys_verify_code_log` (
 );
 
 CREATE INDEX `idx_sys_verify_code_log_scene_mobile` ON `zz_sys_verify_code_log` (`scene`, `mobile`, `created_at`);
+
+CREATE TABLE IF NOT EXISTS zz_sys_change_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_id TEXT NOT NULL DEFAULT '',
+  biz_type TEXT NOT NULL DEFAULT '',
+  biz_id TEXT NOT NULL DEFAULT '',
+  biz_title TEXT DEFAULT '',
+  action TEXT NOT NULL DEFAULT '',
+  diff TEXT,
+  operator_id INTEGER DEFAULT 0,
+  operator_name TEXT DEFAULT '',
+  operator_real_name TEXT DEFAULT '',
+  operator_avatar TEXT DEFAULT '',
+  ip TEXT DEFAULT '',
+  user_agent TEXT DEFAULT '',
+  request_id TEXT DEFAULT '',
+  created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_change_history_biz ON zz_sys_change_history (biz_type, biz_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_change_history_batch ON zz_sys_change_history (batch_id);
+CREATE INDEX IF NOT EXISTS idx_change_history_created ON zz_sys_change_history (created_at);
+CREATE INDEX IF NOT EXISTS idx_change_history_operator ON zz_sys_change_history (operator_id);

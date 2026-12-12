@@ -26,9 +26,20 @@ type ISysLoginLog interface {
 	Export(ctx g.Ctx, in *systemSchema.SysLoginLogExportInput) (filePath string, err error)
 }
 
+type IChangeHistory interface {
+	Record(ctx g.Ctx, in *systemSchema.ChangeHistoryRecordInput) (err error)
+	RecordCreate(ctx g.Ctx, in *systemSchema.ChangeHistoryRecordInput) (err error)
+	RecordUpdate(ctx g.Ctx, in *systemSchema.ChangeHistoryRecordInput) (err error)
+	RecordDelete(ctx g.Ctx, in *systemSchema.ChangeHistoryRecordInput) (err error)
+	RecordBatch(ctx g.Ctx, in *systemSchema.ChangeHistoryRecordBatchInput) (err error)
+	RealWrite(ctx g.Ctx, rows []*entity.SysChangeHistory) (err error)
+	List(ctx g.Ctx, in *systemSchema.ChangeHistoryListInput) (out *systemSchema.ChangeHistoryListOutput, totalCount int, err error)
+}
+
 var (
-	localSystemConfig ISystemConfig
-	localSysLoginLog  ISysLoginLog
+	localSystemConfig  ISystemConfig
+	localSysLoginLog   ISysLoginLog
+	localChangeHistory IChangeHistory
 )
 
 func SystemConfig() ISystemConfig {
@@ -51,4 +62,20 @@ func SysLoginLog() ISysLoginLog {
 
 func RegisterSysLoginLog(i ISysLoginLog) {
 	localSysLoginLog = i
+}
+
+func ChangeHistory() IChangeHistory {
+	if localChangeHistory == nil {
+		panic("ChangeHistory is not initialized, please register it first")
+	}
+	return localChangeHistory
+}
+
+// HasChangeHistory reports whether the change history service is registered.
+func HasChangeHistory() bool {
+	return localChangeHistory != nil
+}
+
+func RegisterChangeHistory(i IChangeHistory) {
+	localChangeHistory = i
 }

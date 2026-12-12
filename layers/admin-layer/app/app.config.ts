@@ -60,6 +60,7 @@ export default defineAppConfig({
           { label: '结果页', to: '/samples/widget/result-page' },
           { label: '指令', to: '/samples/widget/directives' },
           { label: '表格行操作', to: '/samples/widget/table-actions' },
+          { label: '修改历史', to: '/samples/widget/change-history' },
           { label: '页面容器', to: '/samples/widget/page-content' },
           { label: '屏幕锁定', to: '/samples/widget/screen-lock' },
           { label: '聊天窗口', to: '/samples/widget/chat-window' },

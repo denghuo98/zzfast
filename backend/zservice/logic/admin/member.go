@@ -15,6 +15,7 @@ import (
 	"github.com/denghuo98/zzfast/zconsts"
 	"github.com/denghuo98/zzfast/zdb/zgorm"
 	adminSchema "github.com/denghuo98/zzfast/zschema/admin"
+	systemSchema "github.com/denghuo98/zzfast/zschema/system"
 	"github.com/denghuo98/zzfast/zservice"
 )
 
@@ -208,6 +209,18 @@ func (s *sAdminMember) Edit(ctx g.Ctx, in *adminSchema.MemberEditInput) (err err
 		}
 	}
 
+	// 查询旧数据用于变更历史
+	var oldMember *entity.AdminMember
+	if in.Id > 0 {
+		oldMember = &entity.AdminMember{}
+		if err = dao.AdminMember.Ctx(ctx).WherePri(in.Id).Scan(oldMember); err != nil {
+			return gerror.Wrap(err, zconsts.ErrorORM)
+		}
+		if oldMember.Id == 0 {
+			oldMember = nil
+		}
+	}
+
 	tx, err := g.DB().Begin(ctx)
 	if err != nil {
 		return gerror.Wrap(err, zconsts.ErrorORM)
@@ -263,6 +276,7 @@ func (s *sAdminMember) Edit(ctx g.Ctx, in *adminSchema.MemberEditInput) (err err
 	if err = tx.Commit(); err != nil {
 		return gerror.Wrap(err, zconsts.ErrorORM)
 	}
+	s.recordChange(ctx, in.Id, oldMember)
 	return nil
 }
 
@@ -373,15 +387,18 @@ func (s *sAdminMember) Delete(ctx g.Ctx, in *adminSchema.MemberDeleteInput) (err
 		return gerror.New("用户ID不能为空")
 	}
 	cols := dao.AdminMember.Columns()
-	if ok, err := dao.AdminMember.Ctx(ctx).WherePri(in.Id).Exist(); err != nil {
+	var oldMember = &entity.AdminMember{}
+	if err = dao.AdminMember.Ctx(ctx).WherePri(in.Id).Scan(oldMember); err != nil {
 		return gerror.Wrap(err, zconsts.ErrorORM)
-	} else if !ok {
+	}
+	if oldMember.Id == 0 {
 		return gerror.New("用户不存在")
 	}
 	// 软删除：将用户状态置为禁用
 	if _, err = dao.AdminMember.Ctx(ctx).WherePri(in.Id).Data(g.Map{cols.Status: zconsts.StatusDisable}).Update(); err != nil {
 		return gerror.Wrap(err, zconsts.ErrorORM)
 	}
+	s.recordDeleteChange(ctx, oldMember)
 	return nil
 }
 
@@ -471,4 +488,63 @@ func (s *sAdminMember) embedRoles(ctx g.Ctx, list []*adminSchema.MemberListOutpu
 		}
 	}
 	return
+}
+
+// recordChange 将用户新增/修改写入数据变更历史，失败只记录日志，不影响主流程。
+func (s *sAdminMember) recordChange(ctx g.Ctx, id int64, old *entity.AdminMember) {
+	if !zservice.HasChangeHistory() || id <= 0 {
+		return
+	}
+	var current = &entity.AdminMember{}
+	if err := dao.AdminMember.Ctx(ctx).WherePri(id).Scan(current); err != nil {
+		g.Log().Warningf(ctx, "查询用户变更后数据失败: %v", err)
+		return
+	}
+	if current.Id == 0 {
+		return
+	}
+
+	in := &systemSchema.ChangeHistoryRecordInput{
+		BizType:  "admin_member",
+		BizId:    gconv.String(id),
+		BizTitle: memberTitle(current),
+	}
+	var err error
+	if old != nil && old.Id > 0 {
+		in.Old = old
+		in.New = current
+		err = zservice.ChangeHistory().RecordUpdate(ctx, in)
+	} else {
+		in.New = current
+		err = zservice.ChangeHistory().RecordCreate(ctx, in)
+	}
+	if err != nil {
+		g.Log().Warningf(ctx, "写入用户变更历史失败: %v", err)
+	}
+}
+
+// recordDeleteChange 记录用户删除（软删除）的变更历史。
+func (s *sAdminMember) recordDeleteChange(ctx g.Ctx, old *entity.AdminMember) {
+	if !zservice.HasChangeHistory() || old == nil || old.Id == 0 {
+		return
+	}
+	in := &systemSchema.ChangeHistoryRecordInput{
+		BizType:  "admin_member",
+		BizId:    gconv.String(old.Id),
+		BizTitle: memberTitle(old),
+		Old:      old,
+	}
+	if err := zservice.ChangeHistory().RecordDelete(ctx, in); err != nil {
+		g.Log().Warningf(ctx, "写入用户删除历史失败: %v", err)
+	}
+}
+
+func memberTitle(member *entity.AdminMember) string {
+	if member == nil {
+		return ""
+	}
+	if member.RealName != "" {
+		return member.RealName + "(" + member.Username + ")"
+	}
+	return member.Username
 }

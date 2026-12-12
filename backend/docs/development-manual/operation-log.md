@@ -1,5 +1,7 @@
 # 关键操作日志记录
 
+> 说明：本文是早期审计日志设计稿。当前实际实现请参考 [数据变更历史](./change-history)，对应 `zz_sys_change_history` 表、`zservice.ChangeHistory()` 与队列主题 `change_history`。
+
 ## 1. 简介
 
 ZZFast 内置了基础的操作日志（Operation Log）功能，通过中间件自动记录所有写操作（POST/PUT/DELETE）的请求参数、响应结果和执行耗时。
