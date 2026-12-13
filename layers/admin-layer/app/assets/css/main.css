@@ -214,3 +214,12 @@ html.color-weak {
 [data-vaul-handle] {
   display: none !important;
 }
+
+/* ===== 后台页面高度约束：让表格页的 flex-1 能真正拿到剩余高度 ===== */
+.admin-page-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
