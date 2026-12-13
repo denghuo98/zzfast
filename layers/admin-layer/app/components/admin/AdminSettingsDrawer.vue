@@ -93,10 +93,11 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
   <UDrawer
     v-model:open="open"
     direction="right"
+    :handle="false"
     :ui="{
       content: 'w-[320px] max-w-[92vw]',
       body: 'p-0',
-      header: 'border-b border-default px-4 py-3',
+      header: 'border-b border-default',
       container: 'overflow-y-auto',
     }"
   >
@@ -108,11 +109,11 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
     </template>
 
     <template #body>
-    <div class="space-y-6 p-4">
+    <div class="space-y-4 p-2">
       <!-- 主题风格 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">主题风格</h3>
-        <div class="grid grid-cols-3 gap-2.5">
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">主题风格</h3>
+        <div class="grid grid-cols-3 gap-2">
           <button
             v-for="option in themeOptions"
             :key="option.value"
@@ -136,8 +137,8 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 菜单布局 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">菜单布局</h3>
-        <div class="grid grid-cols-2 gap-2.5">
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">菜单布局</h3>
+        <div class="grid grid-cols-2 gap-2">
           <button
             v-for="option in layoutOptions"
             :key="option.value"
@@ -161,11 +162,11 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 菜单风格 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">
           菜单风格
           <span v-if="menuStyleDisabled" class="ml-1 text-xs text-dimmed">（仅垂直浅色可用）</span>
         </h3>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
           <button
             v-for="option in menuStyleOptions"
             :key="option.value"
@@ -188,7 +189,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 主题色（保留原有能力） -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">主题色</h3>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">主题色</h3>
         <div class="grid grid-cols-6 gap-2">
           <button
             v-for="color in themeStore.primaryColors"
@@ -210,7 +211,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 内容宽度 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">内容宽度</h3>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">内容宽度</h3>
         <USelect
           :model-value="settingsStore.containerWidth"
           :items="containerWidthOptions"
@@ -223,7 +224,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 盒子样式 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">盒子样式</h3>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">盒子样式</h3>
         <USelect
           :model-value="settingsStore.boxMode"
           :items="boxModeOptions"
@@ -236,7 +237,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 标签页样式 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">标签页样式</h3>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">标签页样式</h3>
         <USelect
           :model-value="settingsStore.tabStyle"
           :items="tabStyleOptions"
@@ -249,7 +250,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
 
       <!-- 圆角 -->
       <section>
-        <h3 class="mb-3 text-sm font-medium text-muted">圆角</h3>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">圆角</h3>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="option in radiusOptions"

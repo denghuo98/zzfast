@@ -3,10 +3,11 @@
   <UDrawer
     v-model:open="open"
     direction="right"
+    :handle="false"
     :ui="{
       content: 'w-[380px] max-w-[92vw]',
       body: 'p-0 flex flex-col min-h-0',
-      header: 'border-b border-default px-4 py-3',
+      header: 'border-b border-default',
       footer: 'p-0',
     }"
   >
@@ -38,7 +39,7 @@
 
     <template #body>
       <!-- 消息列表 -->
-      <div ref="listRef" class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div ref="listRef" class="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         <!-- 加载态 -->
         <div v-if="loading" class="flex h-full items-center justify-center">
           <div class="flex items-center gap-2 text-sm text-muted">
@@ -63,7 +64,7 @@
           <div
             v-for="group in groupedMessages"
             :key="group.label"
-            class="mb-4 last:mb-0"
+            class="mb-3 last:mb-0"
           >
             <div class="mb-2 flex justify-center">
               <span class="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted">{{ group.label }}</span>
@@ -84,7 +85,7 @@
                 />
                 <div class="flex max-w-[75%] flex-col gap-0.5" :class="message.self ? 'items-end' : 'items-start'">
                   <div
-                    class="whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm leading-relaxed"
+                    class="whitespace-pre-wrap break-words rounded-2xl px-2.5 py-1.5 text-sm leading-relaxed"
                     :class="message.self
                       ? 'rounded-br-md bg-primary text-primary-foreground'
                       : 'rounded-bl-md bg-elevated text-default ring-1 ring-default'"
@@ -104,7 +105,7 @@
 
     <template #footer>
       <!-- 输入区 -->
-      <div class="border-t border-default p-3">
+      <div class="border-t border-default p-2">
         <div class="flex items-end gap-2">
           <UTextarea
             ref="inputRef"

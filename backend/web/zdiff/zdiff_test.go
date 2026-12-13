@@ -87,11 +87,12 @@ func TestDiffArrays(t *testing.T) {
 	oldValue := map[string]any{"tags": []any{"a", "b"}}
 	newValue := map[string]any{"tags": []any{"a", "c", "d"}}
 	changes := Diff(oldValue, newValue)
-	if change := findChange(changes, "tags[1]"); change == nil || change.Type != Change {
-		t.Fatalf("expected tags[1] change, got %+v", changes)
+	change := findChange(changes, "tags")
+	if change == nil || change.Kind != "list" || change.List == nil {
+		t.Fatalf("expected list diff, got %+v", changes)
 	}
-	if change := findChange(changes, "tags[2]"); change == nil || change.Type != Add || change.New != "d" {
-		t.Fatalf("expected tags[2] add, got %+v", changes)
+	if len(change.List.Added) != 2 || len(change.List.Removed) != 1 {
+		t.Fatalf("unexpected list diff: %+v", change.List)
 	}
 }
 
@@ -128,5 +129,114 @@ func TestDiffTypeMismatch(t *testing.T) {
 	change := findChange(changes, "value")
 	if change == nil || change.Type != Change {
 		t.Fatalf("expected value change, got %+v", changes)
+	}
+}
+
+func tableChange(t *testing.T, changes []FieldChange, path string) *FieldChange {
+	t.Helper()
+	change := findChange(changes, path)
+	if change == nil {
+		t.Fatalf("table change %s missing: %+v", path, changes)
+	}
+	if change.Kind != "table" || change.Table == nil {
+		t.Fatalf("%s is not a table diff: %+v", path, change)
+	}
+	return change
+}
+
+func TestDiffObjectArrayAsTable(t *testing.T) {
+	oldValue := map[string]any{"items": []any{
+		map[string]any{"id": 1, "name": "李四", "age": 20},
+		map[string]any{"id": 2, "name": "王五", "age": 30},
+	}}
+	newValue := map[string]any{"items": []any{
+		map[string]any{"id": 1, "name": "李四11", "age": 21},
+		map[string]any{"id": 3, "name": "张三", "age": 18},
+	}}
+	changes := Diff(oldValue, newValue)
+	change := tableChange(t, changes, "items")
+
+	if len(change.Table.Columns) != 2 {
+		t.Fatalf("expected name/age columns (id hidden), got %+v", change.Table.Columns)
+	}
+	if change.Table.Columns[0].Key != "age" || change.Table.Columns[1].Key != "name" {
+		t.Fatalf("unexpected columns: %+v", change.Table.Columns)
+	}
+	if len(change.Table.Rows) != 3 {
+		t.Fatalf("expected change/add/delete rows, got %+v", change.Table.Rows)
+	}
+	if change.Table.Rows[0].Type != Change || change.Table.Rows[1].Type != Add || change.Table.Rows[2].Type != Delete {
+		t.Fatalf("unexpected row types: %+v", change.Table.Rows)
+	}
+	nameCell := change.Table.Rows[0].Cells["name"]
+	if nameCell.Old != "李四" || nameCell.New != "李四11" {
+		t.Fatalf("unexpected cell: %+v", nameCell)
+	}
+}
+
+func TestDiffPrimitiveArrayAsList(t *testing.T) {
+	changes := Diff(
+		map[string]any{"tags": []any{"a", "b", "c"}},
+		map[string]any{"tags": []any{"a", "c", "d"}},
+	)
+	change := findChange(changes, "tags")
+	if change == nil || change.Kind != "list" || change.List == nil {
+		t.Fatalf("expected list diff, got %+v", changes)
+	}
+	if len(change.List.Added) != 1 || change.List.Added[0] != "d" {
+		t.Fatalf("unexpected added: %+v", change.List.Added)
+	}
+	if len(change.List.Removed) != 1 || change.List.Removed[0] != "b" {
+		t.Fatalf("unexpected removed: %+v", change.List.Removed)
+	}
+}
+
+func TestDiffAllObjectArrayAsTable(t *testing.T) {
+	changes := DiffAll(map[string]any{"items": []any{
+		map[string]any{"id": 1, "name": "张三"},
+	}}, Add)
+	change := tableChange(t, changes, "items")
+	if change.Type != Add || len(change.Table.Rows) != 1 || change.Table.Rows[0].Type != Add {
+		t.Fatalf("unexpected create table diff: %+v", change)
+	}
+	if change.Table.Columns[0].Key != "name" {
+		t.Fatalf("id should be hidden: %+v", change.Table.Columns)
+	}
+}
+
+func TestTableRowMatchingByKey(t *testing.T) {
+	oldValue := map[string]any{"items": []any{
+		map[string]any{"id": 1, "name": "A"},
+		map[string]any{"id": 2, "name": "B"},
+	}}
+	newValue := map[string]any{"items": []any{
+		map[string]any{"id": 2, "name": "B2"},
+		map[string]any{"id": 1, "name": "A"},
+	}}
+	changes := Diff(oldValue, newValue, Options{RowKeys: map[string]string{"items": "id"}})
+	change := tableChange(t, changes, "items")
+	if len(change.Table.Rows) != 1 {
+		t.Fatalf("only id=2 should change, got %+v", change.Table.Rows)
+	}
+	if change.Table.Rows[0].Key != "2" {
+		t.Fatalf("unexpected row key: %+v", change.Table.Rows[0])
+	}
+}
+
+func TestTableRowMatchingByIndexWithoutStableKey(t *testing.T) {
+	oldValue := map[string]any{"items": []any{
+		map[string]any{"name": "李四", "age": 20},
+	}}
+	newValue := map[string]any{"items": []any{
+		map[string]any{"name": "李四11", "age": 21},
+	}}
+	changes := Diff(oldValue, newValue)
+	change := tableChange(t, changes, "items")
+	if len(change.Table.Rows) != 1 || change.Table.Rows[0].Type != Change {
+		t.Fatalf("expected one change row, got %+v", change.Table.Rows)
+	}
+	nameCell := change.Table.Rows[0].Cells["name"]
+	if nameCell.Old != "李四" || nameCell.New != "李四11" {
+		t.Fatalf("unexpected name cell: %+v", nameCell)
 	}
 }

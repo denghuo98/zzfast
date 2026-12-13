@@ -90,6 +90,11 @@ export default defineAppConfig({
       slots: {
         // 抽屉遮罩黑透（对齐 tooltip 黑透风格）；内容面板保持默认
         overlay: 'bg-black/70',
+        // 全局紧凑布局：容器不再包一层 16px padding，头尾只保留极小间距
+        container: 'w-full flex flex-col gap-0 p-0 overflow-y-auto',
+        header: 'flex items-center gap-1.5 min-h-8 px-2.5 py-1.5',
+        body: 'flex-1 p-0',
+        footer: 'flex flex-col gap-1 px-2.5 py-1.5',
       },
     },
   },

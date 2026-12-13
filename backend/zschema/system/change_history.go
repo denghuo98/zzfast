@@ -33,6 +33,8 @@ type ChangeHistoryRecordInput struct {
 	Labels       map[string]string   `json:"labels"       dc:"字段标签"`
 	IgnoreFields []string            `json:"ignoreFields" dc:"忽略字段"`
 	MaskFields   []string            `json:"maskFields"   dc:"脱敏字段"`
+	RowKeys      map[string]string   `json:"rowKeys"      dc:"明细行匹配字段"`
+	HideColumns  []string            `json:"hideColumns"  dc:"隐藏的明细列"`
 	Actor        *ChangeHistoryActor `json:"actor"        dc:"操作人覆盖"`
 	BatchId      string              `json:"batchId"      dc:"批次ID"`
 }

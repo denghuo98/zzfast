@@ -8,6 +8,37 @@ export interface ChangeHistoryDiffItem {
   type: ChangeHistoryDiffType
   old?: unknown
   new?: unknown
+  kind?: 'table' | 'list'
+  table?: ChangeHistoryTableDiff
+  list?: ChangeHistoryListDiff
+}
+
+export interface ChangeHistoryTableColumn {
+  key: string
+  label: string
+}
+
+export interface ChangeHistoryTableCell {
+  type?: ChangeHistoryDiffType
+  old?: unknown
+  new?: unknown
+}
+
+export interface ChangeHistoryTableRow {
+  index: number
+  key?: string
+  type: ChangeHistoryDiffType
+  cells: Record<string, ChangeHistoryTableCell>
+}
+
+export interface ChangeHistoryTableDiff {
+  columns: ChangeHistoryTableColumn[]
+  rows: ChangeHistoryTableRow[]
+}
+
+export interface ChangeHistoryListDiff {
+  added?: unknown[]
+  removed?: unknown[]
 }
 
 export interface ChangeHistoryItem {

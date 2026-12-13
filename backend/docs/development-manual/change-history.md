@@ -43,6 +43,42 @@
 
 `type` 为 `add` / `delete` / `change`。
 
+### 明细表 diff
+
+数组字段会自动识别成表格，而不是展开成零散字段或 JSON：
+
+```json
+{
+  "path": "detailList",
+  "label": "明细",
+  "type": "change",
+  "kind": "table",
+  "table": {
+    "columns": [
+      { "key": "name", "label": "姓名" },
+      { "key": "age", "label": "年龄" }
+    ],
+    "rows": [
+      {
+        "index": 1,
+        "key": "1",
+        "type": "change",
+        "cells": {
+          "name": { "type": "change", "old": "李四", "new": "李四11" },
+          "age": { "type": "change", "old": 20, "new": 21 }
+        }
+      }
+    ]
+  }
+}
+```
+
+- 行类型：`add` / `delete` / `change`
+- 默认按 `id` / `uid` / `_id` / `key` / `code` 匹配行，没有可用字段时按下标
+- 可以通过 `RowKeys` 指定匹配字段，或通过 `HideColumns` 隐藏列
+- `id` / `uid` / `_id` 作为行匹配字段时默认不作为表格列展示
+- 原始值数组（标签、多选）使用 `kind: "list"`，包含 `added` / `removed`
+
 ## 写入方式
 
 业务代码在**事务提交成功后**显式调用，历史写入失败不会阻断主业务。

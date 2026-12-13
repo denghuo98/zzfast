@@ -112,7 +112,55 @@ const mockItems: ChangeHistoryItem[] = [
     diff: [
       { path: 'realName', label: '姓名', type: 'change', old: '张叁', new: '张三' },
       { path: 'email', label: '邮箱', type: 'change', old: 'zhangsan@old.com', new: 'zhangsan@example.com' },
-      { path: 'roleIds[1]', label: '角色[2]', type: 'add', new: 2 },
+      {
+        path: 'detailList',
+        label: '明细',
+        type: 'change',
+        kind: 'table',
+        table: {
+          columns: [
+            { key: 'name', label: '姓名' },
+            { key: 'address', label: '地址' },
+            { key: 'age', label: '年龄' },
+          ],
+          rows: [
+            {
+              index: 0,
+              type: 'add',
+              cells: {
+                name: { type: 'add', new: '张三11' },
+                address: { type: 'add', new: '北京' },
+                age: { type: 'add', new: 18 },
+              },
+            },
+            {
+              index: 1,
+              type: 'change',
+              cells: {
+                name: { type: 'change', old: '李四', new: '李四11' },
+                address: { type: 'change', old: '上海', new: '深圳' },
+                age: { type: 'change', old: 20, new: 21 },
+              },
+            },
+            {
+              index: 2,
+              type: 'delete',
+              cells: {
+                name: { type: 'delete', old: '王五' },
+                address: { type: 'delete', old: '广州' },
+                age: { type: 'delete', old: 30 },
+              },
+            },
+          ],
+        },
+      },
+      {
+        path: 'tags',
+        label: '标签',
+        type: 'change',
+        kind: 'list',
+        list: { removed: ['旧标签'], added: ['新标签', '重点客户'] },
+      },
     ],
   },
   {
@@ -153,7 +201,28 @@ const mockItems: ChangeHistoryItem[] = [
     diff: [
       { path: 'username', label: '账号', type: 'add', new: 'lisi' },
       { path: 'realName', label: '姓名', type: 'add', new: '李四' },
-      { path: 'roles', label: '角色', type: 'add', new: [{ id: 2, name: '运营' }] },
+      {
+        path: 'roles',
+        label: '角色',
+        type: 'add',
+        kind: 'table',
+        table: {
+          columns: [
+            { key: 'id', label: '角色ID' },
+            { key: 'name', label: '角色名称' },
+          ],
+          rows: [
+            {
+              index: 0,
+              type: 'add',
+              cells: {
+                id: { type: 'add', new: 2 },
+                name: { type: 'add', new: '运营' },
+              },
+            },
+          ],
+        },
+      },
     ],
   },
   {

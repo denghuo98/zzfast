@@ -213,6 +213,8 @@ func (s *sChangeHistory) buildRows(ctx g.Ctx, in *systemSchema.ChangeHistoryReco
 			Labels:       item.Labels,
 			IgnoreFields: item.IgnoreFields,
 			MaskFields:   item.MaskFields,
+			RowKeys:      item.RowKeys,
+			HideColumns:  item.HideColumns,
 		}
 		var changes []zdiff.FieldChange
 		switch action {

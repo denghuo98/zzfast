@@ -1,6 +1,7 @@
 package system
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/gogf/gf/v2/database/gdb"
@@ -134,5 +135,36 @@ func TestRealWriteAndList(t *testing.T) {
 	}
 	if out.List[0].BizId != "2" {
 		t.Fatalf("expected descending order, got %+v", out.List[0])
+	}
+}
+
+func TestBuildRowsTableDiff(t *testing.T) {
+	service := NewChangeHistory()
+	ctx := gctx.New()
+	rows, err := service.buildRows(ctx, &systemSchema.ChangeHistoryRecordBatchInput{
+		Items: []*systemSchema.ChangeHistoryRecordInput{
+			{
+				BizType: "order",
+				BizId:   "1",
+				Action:  systemSchema.ChangeHistoryActionUpdate,
+				Old: map[string]any{"items": []any{
+					map[string]any{"id": 1, "name": "李四", "age": 20},
+					map[string]any{"id": 2, "name": "王五", "age": 30},
+				}},
+				New: map[string]any{"items": []any{
+					map[string]any{"id": 1, "name": "李四11", "age": 21},
+					map[string]any{"id": 3, "name": "张三", "age": 18},
+				}},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatalf("buildRows: %v", err)
+	}
+	if len(rows) != 1 || rows[0].Diff == nil {
+		t.Fatalf("unexpected rows: %+v", rows)
+	}
+	if diffText := rows[0].Diff.String(); !strings.Contains(diffText, `"kind":"table"`) {
+		t.Fatalf("expected table kind, got %s", diffText)
 	}
 }

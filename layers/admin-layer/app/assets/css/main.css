@@ -202,3 +202,15 @@ button:disabled,
 html.color-weak {
   filter: grayscale(0.8) saturate(0.6);
 }
+
+/* ===== Drawer：允许选中和复制 ===== */
+/* vaul 在桌面端默认给 drawer 加了 user-select: none，这里覆盖，保留拖拽关闭能力 */
+[data-vaul-drawer] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+/* ===== Drawer：全局隐藏拖拽把手，保留内容区拖拽关闭 ===== */
+[data-vaul-handle] {
+  display: none !important;
+}
