@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
-    "@nuxt/ui": "4.11.3",
-    "@nuxt/icon": "2.5.1",
+    "@nuxt/ui": "4.13.2",
+    "@nuxt/icon": "2.6.5",
     "@pinia/nuxt": "^0.11.3",
     "@tiptap/core": "^3.26.1",
     "@tiptap/extension-emoji": "^3.26.1",

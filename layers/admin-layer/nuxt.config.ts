@@ -8,6 +8,12 @@ export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@pinia/nuxt'],
   css: [resolve(currentDir, './app/assets/css/main.css')],
 
+  // xlsx 的 cpexcel.js 是 CommonJS；Nuxt 4.7 / Vite 8 下同时被标记为 external 和
+  // non-external 会触发 Rollup 冲突，这里强制由构建器处理。
+  build: {
+    transpile: ['xlsx'],
+  },
+
   // 运行时图标接口默认挂在 /api/_nuxt_icon，生产环境 /api 会反代到 Go 后端导致图标 404，
   // 换到 /_nuxt_icon，交给前端自己处理。
   icon: {
