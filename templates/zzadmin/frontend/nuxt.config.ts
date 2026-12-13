@@ -49,7 +49,7 @@ export default defineNuxtConfig({
   nitro: {
     devProxy: {
       '/admin': {
-        target: 'http://127.0.0.1:8010/admin',
+        target: `${process.env.ZZADMIN_BACKEND_ORIGIN || 'http://127.0.0.1:8010'}/admin`,
         changeOrigin: true,
       },
     },
