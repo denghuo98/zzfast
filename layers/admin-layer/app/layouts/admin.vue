@@ -251,8 +251,8 @@ const tabStyle = computed(() => settingsStore.tabStyle)
 const pageTransition = computed(() => {
   const configured = layoutConfig.value.pageTransition ?? 'fade'
   if (configured === 'none') return false
-  if (configured === 'slide-left') return { name: 'page-slide' }
-  return { name: 'page-fade' }
+  if (configured === 'slide-left') return { name: 'page-slide', mode: 'out-in' as const }
+  return { name: 'page-fade', mode: 'out-in' as const }
 })
 
 // 内容容器宽度 / 盒子样式：boxed 限制最大宽度，boxMode 提供边框或阴影

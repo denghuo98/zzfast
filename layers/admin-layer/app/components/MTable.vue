@@ -463,8 +463,8 @@ defineExpose({ scrollToTop, uTableRef })
 .m-table {
   /* 固定列不透明底色 */
   --m-table-bg: var(--ui-bg);
-  /* 等价于 bg-elevated/50 叠在 --ui-bg 上的合成色 —— 让固定列与同行普通列深浅一致 */
-  --m-table-bg-alt: color-mix(in oklab, var(--ui-bg-elevated) 50%, var(--ui-bg));
+  /* 与 bg-elevated/50 叠在 --ui-bg 上的结果一致，保证固定列和同行普通列同色 */
+  --m-table-bg-alt: color-mix(in srgb, var(--ui-bg-elevated) 50%, var(--ui-bg));
   /* 固定列阴影：表头和 body 的背景不同，需要足够的对比度才能在白色单元格上可见 */
   --m-table-shadow: rgb(0 0 0 / 0.18);
 }
@@ -487,12 +487,12 @@ defineExpose({ scrollToTop, uTableRef })
 .m-table td[data-pinned="left"], .m-table td[data-pinned="right"] {
   background-color: var(--m-table-bg);
 }
-.m-table-header-bg th[data-pinned="left"],
-.m-table-header-bg th[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
-.m-table-stripe tbody tr:nth-child(even) td[data-pinned="left"],
-.m-table-stripe tbody tr:nth-child(even) td[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
-.m-table tbody tr[data-selected="true"] td[data-pinned="left"],
-.m-table tbody tr[data-selected="true"] td[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
+.m-table.m-table-header-bg th[data-pinned="left"],
+.m-table.m-table-header-bg th[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
+.m-table.m-table-stripe tbody tr:nth-child(even) td[data-pinned="left"],
+.m-table.m-table-stripe tbody tr:nth-child(even) td[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
+.m-table.m-table tbody tr[data-selected="true"] td[data-pinned="left"],
+.m-table.m-table tbody tr[data-selected="true"] td[data-pinned="right"] { background-color: var(--m-table-bg-alt); }
 
 /* ---- 固定区/滚动区交界阴影（antd 设计：::after 阴影条贴在交界列外侧，
        border-collapse 下单元格自身 box-shadow 绘制不可靠，独立伪元素盒子稳定绘制） ---- */
