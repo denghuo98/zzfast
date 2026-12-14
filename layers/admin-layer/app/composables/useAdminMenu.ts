@@ -74,7 +74,9 @@ export const useAdminMenu = () => {
     try {
       const api = useApi()
       const res = await api.get<{ list: AdminMenuDynamicItem[] }>('/admin/menu/dynamic', undefined, 5000)
-      const menus = (res.list ?? []).map(normalizeDynamicMenu)
+      const menus = (res.list ?? [])
+        .map(normalizeDynamicMenu)
+        .filter(item => item.to || item.children?.length)
       state.value.menus = menus
       state.value.error = null
       return menus.length > 0
@@ -142,8 +144,12 @@ function normalizeDynamicMenu(item: AdminMenuDynamicItem): AdminMenuItem {
   const children = (item.children ?? [])
     .map(normalizeDynamicMenu)
     .filter(child => !child.hidden)
+    // 丢弃既没有路由也没有子菜单的空分组，避免渲染成无法点击的菜单项
+    .filter(child => child.to || child.children?.length)
 
-  const isGroup = !!item.meta?.isRoot || children.some(child => !child.to)
+  // 只有真正包含子菜单时才是分组；没有二级菜单的根节点仍保留自身路由，
+  // 否则在混合 / 双列布局中会被当成空分组而无法选中。
+  const isGroup = children.length > 0 && (!!item.meta?.isRoot || children.some(child => !child.to))
   return {
     label: item.meta?.label || item.name || item.path || '未命名菜单',
     icon: item.meta?.icon || item.icon || undefined,

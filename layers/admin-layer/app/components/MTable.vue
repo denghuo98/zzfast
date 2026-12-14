@@ -134,7 +134,7 @@ defineOptions({ name: 'MTable' })
 const uTableRef = useTemplateRef('uTableRef')
 const paginationRef = ref<HTMLElement>()
 const tableStore = useTableStore()
-const { isBorder, isZebra, tableSize, isHeaderBackground } = storeToRefs(tableStore)
+const { isBorder, isZebra, isHeaderBackground } = storeToRefs(tableStore)
 const { scrollToTop: scrollPageToTop } = useCommon()
 
 interface PaginationOptions {
@@ -187,7 +187,6 @@ const pageSizeOptions = computed(() =>
 const border = computed(() => (props.loading && isEmpty.value) ? false : isBorder.value)
 const stripe = computed(() => isZebra.value)
 const headerBackground = computed(() => isHeaderBackground.value)
-const size = computed(() => tableSize.value)
 
 const slots = useSlots()
 const slotAliases = computed(() => {
@@ -236,16 +235,10 @@ const tableUi = computed(() => {
     rootClasses.push('m-table-stripe')
   }
   ui.root = rootClasses.join(' ')
-  // th 始终不换行
-  switch (size.value) {
-    case 'sm': ui.th = 'whitespace-nowrap px-2 py-1.5 text-xs'; ui.td = 'px-2 py-1.5 text-xs'; break
-    case 'lg': ui.th = 'whitespace-nowrap px-6 py-5 text-default text-base'; ui.td = 'px-6 py-5 text-base'; break
-    default:
-      // 基于 Nuxt UI v4 UTable 原始默认值修改：th 换行→nowrap、text-sm→text-base；
-      ui.th = 'px-4 py-3.5 text-highlighted text-left rtl:text-right font-semibold whitespace-nowrap [&:has([role=checkbox])]:pe-0'
-      ui.td = 'p-4 text-default whitespace-nowrap [&:has([role=checkbox])]:pe-0'
-      break
-  }
+  // th 始终不换行。行高与字号交给全局密度：padding 使用 --spacing，
+  // 字号使用 --text-sm，都会随 html[data-density] 统一缩放。
+  ui.th = 'px-4 py-3.5 text-highlighted text-sm text-start font-semibold whitespace-nowrap [&:has([role=checkbox])]:pe-0'
+  ui.td = 'p-4 text-default text-sm whitespace-nowrap [&:has([role=checkbox])]:pe-0'
   return ui
 })
 

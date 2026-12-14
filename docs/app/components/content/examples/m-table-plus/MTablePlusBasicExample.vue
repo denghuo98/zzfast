@@ -11,7 +11,7 @@
     :data="pagedRows"
     :pagination="pagination"
     :pagination-options="{ pageSizes: [2, 5, 10] }"
-    header-layout="refresh,size,columns"
+    header-layout="refresh,columns"
     @pagination:size-change="onPageSizeChange"
     @pagination:current-change="page = $event"
   >

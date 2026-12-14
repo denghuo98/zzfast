@@ -19,12 +19,18 @@ const splashEnabled = computed(() =>
 )
 const booting = computed(() => splashEnabled.value && !dynamicMenuReady.value)
 
-// 全局设置（色弱 / 圆角）通过 html 属性下发，SSR 与客户端首屏一致
+// 全局设置（密度 / 色弱 / 圆角）通过 html 属性下发，SSR 与客户端首屏一致。
+// 密度只设置 data-density，具体 token 覆盖见 assets/css/main.css。
 const settingsStore = useAdminSettingsStore()
 useHead({
   htmlAttrs: computed(() => ({
     class: settingsStore.colorWeak ? 'color-weak' : undefined,
-    style: settingsStore.radius ? `--ui-radius: ${settingsStore.radius}rem` : undefined,
+    'data-density': settingsStore.density,
+    style: [
+      // Nuxt UI 的 dashboard / sidebar / modal 等组件的 header 高度都读取该变量
+      `--ui-header-height: ${settingsStore.headerHeight}px`,
+      settingsStore.radius ? `--ui-radius: ${settingsStore.radius}rem` : '',
+    ].filter(Boolean).join('; '),
   })),
 })
 </script>

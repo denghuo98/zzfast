@@ -3,6 +3,7 @@
  * AdminDualSidebar — 双列菜单布局
  *
  * 左列为一级菜单图标，右列为当前一级菜单下的二级菜单（对齐 Art Design Pro 双列布局）。
+ * 一级菜单没有二级菜单时，点击图标直接跳转到该菜单自身路由，避免“无法选中”。
  */
 import { useAdminMenu } from '../../composables/useAdminMenu'
 
@@ -10,6 +11,7 @@ defineProps<{ light?: boolean }>()
 
 const { menuItems, dynamicMenuResolved } = useAdminMenu()
 const route = useRoute()
+const router = useRouter()
 
 // 首帧（含 SSR）统一渲染骨架，挂载后再渲染真实菜单
 const mounted = ref(false)
@@ -18,18 +20,36 @@ const menuResolved = computed(() => mounted.value && dynamicMenuResolved.value)
 
 const activeTopIndex = ref(0)
 
-const topItems = computed(() => (menuItems.value || []).map(item => ({
-  label: item.label,
-  icon: item.icon,
-  to: item.to,
-})))
+const topItems = computed(() => (menuItems.value || []).map((item) => {
+  const children = (item.children ?? []).filter(child => child.to || child.children?.length)
+  return {
+    label: item.label,
+    icon: item.icon,
+    to: item.to,
+    external: item.external === true,
+    children,
+    hasChildren: children.length > 0,
+  }
+}))
 
 const subItems = computed(() => {
   const active = topItems.value[activeTopIndex.value]
-  if (!active) return []
-  const source = (menuItems.value || [])[activeTopIndex.value]
-  return source?.children || []
+  return active?.children ?? []
 })
+
+/** 点击一级菜单：有二级菜单则切换右列，没有则直接跳转 */
+function handleTopClick(index: number) {
+  const item = topItems.value[index]
+  if (!item) return
+  activeTopIndex.value = index
+  if (!item.hasChildren && item.to) {
+    if (item.external) {
+      window.open(item.to, '_blank', 'noopener')
+      return
+    }
+    router.push(item.to)
+  }
+}
 
 watch(() => route.path, (path) => {
   const index = menuItems.value.findIndex((item) => {
@@ -48,20 +68,26 @@ watch(() => route.path, (path) => {
       :class="light ? 'border-default bg-elevated/25' : 'border-neutral-800 bg-neutral-900'"
       aria-label="一级菜单"
     >
-      <button
-        v-for="(item, index) in topItems"
-        :key="index"
-        type="button"
-        class="flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-[10px] transition-colors"
-        :class="[
-          index === activeTopIndex ? 'bg-primary/15 text-primary' : (light ? 'text-muted hover:bg-elevated hover:text-highlighted' : 'text-neutral-400 hover:bg-white/5 hover:text-highlighted'),
-        ]"
-        :aria-label="item.label"
-        :title="item.label"
-        @click="activeTopIndex = index"
-      >
-        <UIcon :name="item.icon || 'i-lucide-circle'" class="size-5" />
-      </button>
+      <template v-if="menuResolved">
+        <button
+          v-for="(item, index) in topItems"
+          :key="index"
+          type="button"
+          class="flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-[10px] transition-colors"
+          :class="[
+            index === activeTopIndex ? 'bg-primary/15 text-primary' : (light ? 'text-muted hover:bg-elevated hover:text-highlighted' : 'text-neutral-400 hover:bg-white/5 hover:text-highlighted'),
+          ]"
+          :aria-label="item.label"
+          :aria-current="index === activeTopIndex ? 'page' : undefined"
+          :title="item.label"
+          @click="handleTopClick(index)"
+        >
+          <UIcon :name="item.icon || 'i-lucide-circle'" class="size-5" />
+        </button>
+      </template>
+      <template v-else>
+        <USkeleton v-for="index in 4" :key="index" class="size-11 rounded-md" />
+      </template>
     </nav>
 
     <!-- 二级菜单列 -->

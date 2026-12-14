@@ -69,6 +69,12 @@ export default defineAppConfig({
         ],
       },
     ],
+    // 全局界面密度默认值：compact / default / loose（设置面板可运行时切换）
+    density: 'default',
+    // 顶栏配置：fastEnter 设为 false 可隐藏快速入口
+    header: {
+      fastEnter: true,
+    },
     // 主题设置面板默认隐藏，消费者配置 themePanel: true 才在顶栏显示
     themePanel: false,
     splashScreen: true,
@@ -90,11 +96,13 @@ export default defineAppConfig({
       slots: {
         // 抽屉遮罩黑透（对齐 tooltip 黑透风格）；内容面板保持默认
         overlay: 'bg-black/70',
-        // 全局紧凑布局：容器不再包一层 16px padding，头尾只保留极小间距
-        container: 'w-full flex flex-col gap-0 p-0 overflow-y-auto',
-        header: 'flex items-center gap-1.5 min-h-8 px-2.5 py-1.5',
-        body: 'flex-1 p-0',
-        footer: 'flex flex-col gap-1 px-2.5 py-1.5',
+        // 沿用 Nuxt UI 默认：padding 放在 container（p-4）上，header / body / footer 自身不带内边距。
+        // 仅把官方默认的 gap-4 改为 gap-0，让带 border 的 header 与 body 紧贴。
+        // 聊天、修改历史等全出血抽屉可在组件内覆盖 container: 'p-0 gap-0'。
+        container: 'w-full flex flex-col gap-0 p-4 overflow-y-auto',
+        header: 'flex items-center gap-1.5 min-h-8',
+        body: 'flex-1',
+        footer: 'flex flex-col gap-1.5',
       },
     },
   },

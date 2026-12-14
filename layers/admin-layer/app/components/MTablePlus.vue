@@ -186,7 +186,7 @@ const props = withDefaults(defineProps<Props>(), {
   tabs: () => [],
   showToolbar: true,
   showSearch: true,
-  headerLayout: 'refresh,size,columns,settings',
+  headerLayout: 'refresh,columns,settings',
   showHeader: true,
   filterViews: false,
   filterFields: () => [],

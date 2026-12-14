@@ -6,8 +6,9 @@
     :handle="false"
     :ui="{
       content: 'w-[760px] max-w-[100vw]',
+      container: 'p-0 gap-0',
       body: 'p-0 flex flex-col min-h-0',
-      header: 'border-b border-default',
+      header: 'border-b border-default px-3 py-2',
       footer: 'p-0',
     }"
   >

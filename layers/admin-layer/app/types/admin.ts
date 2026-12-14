@@ -81,6 +81,18 @@ export interface AdminLoginConfig {
   showThemeToggle?: boolean
 }
 
+/** 全局界面密度：紧凑 / 默认 / 宽松 */
+export type AdminDensity = 'compact' | 'default' | 'loose'
+
+/** 顶栏配置 */
+export interface AdminHeaderConfig {
+  /**
+   * 是否显示顶栏快速入口，默认 `true`。
+   * 设为 `false` 隐藏；没有可用入口时也会自动隐藏。
+   */
+  fastEnter?: boolean
+}
+
 export interface AdminConfig {
   /** 应用标题 */
   title: string
@@ -109,6 +121,10 @@ export interface AdminConfig {
   homeRoute: string
   /** 默认布局模式，切换后的选择会持久化到 localStorage */
   defaultLayout?: 'sidebar' | 'top' | 'mixed' | 'dual-column'
+  /** 全局界面密度默认值；设置面板中的选择会覆盖并以 cookie 持久化 */
+  density?: AdminDensity
+  /** 顶栏配置 */
+  header?: AdminHeaderConfig
   /** 登录页配置（均可选，不配置时使用默认文案） */
   login?: AdminLoginConfig
   /** 后台布局配置（均可选，不配置时使用默认值） */
@@ -156,9 +172,9 @@ export interface AdminCeremonyConfig {
 }
 
 export interface AdminLayoutConfig {
-  /** 顶栏高度（px），默认 60（对齐 Art Design Pro 的 h-15） */
+  /** 顶栏基础高度（px），默认 60；实际高度会乘以界面密度系数（紧凑 0.9 / 默认 1 / 宽松 1.1） */
   headerHeight?: number
-  /** 标签页栏高度（px），默认 40 */
+  /** 标签页栏基础高度（px），默认 40；同样跟随界面密度缩放 */
   tabHeight?: number
   /** 标签页样式：line 下划线 / card 卡片 / google Chrome 圆角，默认 line */
   tabStyle?: 'line' | 'card' | 'google'

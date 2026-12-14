@@ -96,9 +96,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
     :handle="false"
     :ui="{
       content: 'w-[320px] max-w-[92vw]',
-      body: 'p-0',
       header: 'border-b border-default',
-      container: 'overflow-y-auto',
     }"
   >
     <template #header>
@@ -109,7 +107,7 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
     </template>
 
     <template #body>
-    <div class="space-y-4 p-2">
+    <div class="space-y-4">
       <!-- 主题风格 -->
       <section>
         <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">主题风格</h3>
@@ -233,6 +231,24 @@ const effectiveRadius = computed(() => settingsStore.radius ?? settingsStore.res
           class="w-full"
           @update:model-value="value => settingsStore.setBoxMode(value)"
         />
+      </section>
+
+      <!-- 界面密度 -->
+      <section>
+        <h3 class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">界面密度</h3>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="option in settingsStore.densityOptions"
+            :key="option.value"
+            type="button"
+            class="rounded-md border px-3 py-1.5 text-xs transition-colors"
+            :class="settingsStore.density === option.value ? 'border-primary bg-primary/10 text-primary font-medium' : 'border-default text-muted hover:text-highlighted'"
+            @click="settingsStore.setDensity(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+        <p class="mt-1.5 text-xs text-muted">统一缩放页面间距、字号以及按钮和输入框尺寸</p>
       </section>
 
       <!-- 标签页样式 -->

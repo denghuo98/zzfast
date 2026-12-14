@@ -19,11 +19,6 @@
         @click="refresh"
       />
 
-      <!-- 密度 -->
-      <UDropdownMenu v-if="shouldShow('size')" :items="tableSizeDropDownItems">
-        <UButton icon="i-lucide-ratio" variant="soft" color="neutral" size="xs" />
-      </UDropdownMenu>
-
       <!-- 列设置 -->
       <UPopover v-if="shouldShow('columns')" placement="bottom" trigger="click">
         <UButton icon="i-lucide-columns-3" variant="soft" color="neutral" size="xs" />
@@ -63,7 +58,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { TableSizeEnum } from '../enums/formEnum'
 import { useTableStore } from '../stores/table'
 import type { ColumnOption } from '../types/table'
 
@@ -83,7 +77,7 @@ const props = withDefaults(defineProps<Props>(), {
   showZebra: true,
   showBorder: true,
   showHeaderBackground: true,
-  layout: 'refresh,size,columns,settings',
+  layout: 'refresh,columns,settings',
 })
 
 const columnChecks = defineModel<ColumnOption[]>('columns', {
@@ -94,26 +88,8 @@ const emit = defineEmits<{
   refresh: []
 }>()
 
-const tableSizeOptions = [
-  { value: TableSizeEnum.SMALL, label: '紧凑' },
-  { value: TableSizeEnum.DEFAULT, label: '默认' },
-  { value: TableSizeEnum.LARGE, label: '宽松' },
-]
-
-const tableSizeDropDownItems = computed(() =>
-  tableSizeOptions.map(item => ({
-    label: item.label,
-    value: item.value,
-    type: 'checkbox' as const,
-    checked: tableSize.value === item.value,
-    onUpdateChecked: (checked: boolean) => {
-      if (checked) handleTableSizeChange(item.value)
-    },
-  })),
-)
-
 const tableStore = useTableStore()
-const { tableSize, isZebra, isBorder, isHeaderBackground } = storeToRefs(tableStore)
+const { isZebra, isBorder, isHeaderBackground } = storeToRefs(tableStore)
 
 const layoutItems = computed(() => props.layout.split(',').map(item => item.trim()))
 
@@ -122,10 +98,6 @@ const shouldShow = (componentName: string) => layoutItems.value.includes(compone
 const refresh = () => {
   isManualRefresh.value = true
   emit('refresh')
-}
-
-const handleTableSizeChange = (command: TableSizeEnum) => {
-  tableStore.setTableSize(command)
 }
 
 const isManualRefresh = ref(false)

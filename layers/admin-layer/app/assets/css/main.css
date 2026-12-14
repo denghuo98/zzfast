@@ -1,6 +1,39 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+/* ===== 全局界面密度 =====
+ * 只覆盖 Tailwind v4 / Nuxt UI 的主题 token：
+ *   - --spacing 驱动所有 padding / margin / gap / size-* / w-* 等间距工具类
+ *   - --text-*  驱动所有字号工具类，Nuxt UI 的按钮、输入框、表格等组件
+ *     本身就用这些 token 组合出尺寸，因此密度切换会自动作用于整个页面。
+ * 通过 html[data-density] 下发，SSR 首屏即可生效，无需逐组件适配。 */
+html[data-density="compact"] {
+  --spacing: 0.2rem; /* 默认 0.25rem（4px）→ 3.2px */
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.75rem;
+}
+
+html[data-density="loose"] {
+  --spacing: 0.3rem; /* 默认 0.25rem（4px）→ 4.8px */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+}
+
+/* 没有显式 text-* 工具类的正文也跟随密度；:where() 降低优先级，方便业务覆盖 */
+:where(html[data-density]) body {
+  font-size: var(--text-base);
+}
+
 /* @theme {
   --text-xs: 0.8125rem;            
   --text-xs--line-height: calc(1 / 0.8125);

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, watch } from 'vue'
+import type { AdminDensity } from '../types/admin'
 
 export type AdminContainerWidth = 'full' | 'boxed'
 export type AdminBoxMode = 'none' | 'border' | 'shadow'
@@ -9,6 +10,8 @@ export type AdminTabStyle = 'line' | 'card' | 'google'
 interface AdminSettingsState {
   containerWidth: AdminContainerWidth
   boxMode: AdminBoxMode
+  /** 全局界面密度：统一缩放页面间距与字号 */
+  density: AdminDensity
   colorWeak: boolean
   watermark: boolean
   watermarkText: string
@@ -23,9 +26,21 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 const RADIUS_VALUES: AdminRadius[] = ['0', '0.25', '0.5', '0.75', '1']
 const TAB_STYLES: AdminTabStyle[] = ['line', 'card', 'google']
+const DENSITIES: AdminDensity[] = ['compact', 'default', 'loose']
+
+/** 顶栏 / 标签栏等 px 固定高度的密度系数 */
+const DENSITY_SCALES: Record<AdminDensity, number> = {
+  compact: 0.9,
+  default: 1,
+  loose: 1.1,
+}
 
 function isRadius(value: unknown): value is AdminRadius {
   return typeof value === 'string' && RADIUS_VALUES.includes(value as AdminRadius)
+}
+
+function isDensity(value: unknown): value is AdminDensity {
+  return typeof value === 'string' && DENSITIES.includes(value as AdminDensity)
 }
 
 function isTabStyle(value: unknown): value is AdminTabStyle {
@@ -40,8 +55,15 @@ function parseState(raw: unknown): Partial<AdminSettingsState> {
 export const useAdminSettingsStore = defineStore('admin-settings', () => {
   const appConfig = useAppConfig()
   const adminConfig = appConfig.admin as Record<string, unknown> | undefined
-  const layoutConfig = adminConfig?.layout as { tabStyle?: string } | undefined
+  const layoutConfig = adminConfig?.layout as {
+    tabStyle?: string
+    headerHeight?: number
+    tabHeight?: number
+  } | undefined
   const configuredTabStyle = layoutConfig?.tabStyle
+  const configuredDensity = adminConfig?.density
+  const baseHeaderHeight = layoutConfig?.headerHeight ?? 60
+  const baseTabHeight = layoutConfig?.tabHeight ?? 40
 
   const cookie = useCookie<AdminSettingsState | null>(COOKIE_NAME, {
     maxAge: COOKIE_MAX_AGE,
@@ -53,6 +75,7 @@ export const useAdminSettingsStore = defineStore('admin-settings', () => {
   const state = reactive<AdminSettingsState>({
     containerWidth: saved.containerWidth === 'boxed' ? 'boxed' : 'full',
     boxMode: saved.boxMode === 'border' || saved.boxMode === 'shadow' ? saved.boxMode : 'none',
+    density: isDensity(saved.density) ? saved.density : (isDensity(configuredDensity) ? configuredDensity : 'default'),
     colorWeak: saved.colorWeak === true,
     watermark: saved.watermark === true,
     watermarkText: typeof saved.watermarkText === 'string' ? saved.watermarkText : '',
@@ -73,6 +96,11 @@ export const useAdminSettingsStore = defineStore('admin-settings', () => {
 
   function setBoxMode(value: AdminBoxMode) {
     state.boxMode = value
+  }
+
+  function setDensity(value: AdminDensity) {
+    if (!isDensity(value)) return
+    state.density = value
   }
 
   function setColorWeak(value: boolean) {
@@ -114,6 +142,18 @@ export const useAdminSettingsStore = defineStore('admin-settings', () => {
     state,
     containerWidth: computed(() => state.containerWidth),
     boxMode: computed(() => state.boxMode),
+    density: computed(() => state.density),
+    /** 密度系数：用于顶栏、标签栏等 px 固定尺寸 */
+    densityScale: computed(() => DENSITY_SCALES[state.density]),
+    /** 顶栏实际高度 = admin.layout.headerHeight × 密度系数 */
+    headerHeight: computed(() => Math.round(baseHeaderHeight * DENSITY_SCALES[state.density])),
+    /** 标签栏实际高度 = admin.layout.tabHeight × 密度系数 */
+    tabHeight: computed(() => Math.round(baseTabHeight * DENSITY_SCALES[state.density])),
+    densityOptions: [
+      { label: '紧凑', value: 'compact' },
+      { label: '默认', value: 'default' },
+      { label: '宽松', value: 'loose' },
+    ] as const,
     colorWeak: computed(() => state.colorWeak),
     watermark: computed(() => state.watermark),
     watermarkText: computed(() => state.watermarkText),
@@ -125,6 +165,7 @@ export const useAdminSettingsStore = defineStore('admin-settings', () => {
     tabStyle: computed(() => state.tabStyle),
     setContainerWidth,
     setBoxMode,
+    setDensity,
     setColorWeak,
     setWatermark,
     setWatermarkText,

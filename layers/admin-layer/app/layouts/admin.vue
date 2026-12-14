@@ -71,8 +71,8 @@
             <template #right>
               <div class="flex items-center gap-2">
                 <UDashboardSearchButton class="text-muted min-w-48" />
-                <!-- 快速入口：移动端隐藏，避免挤压顶栏 -->
-                <div class="hidden sm:block">
+                <!-- 快速入口：移动端隐藏；可由 app.config.admin.header.fastEnter 关闭 -->
+                <div v-if="showFastEnter" class="hidden sm:block">
                   <MFastEnter />
                 </div>
                 <AdminHeaderChat />
@@ -227,17 +227,23 @@ const appConfig = useAppConfig()
 // 主题面板默认隐藏，仅当 admin.themePanel 显式为 true 时在顶栏显示
 const showThemePanel = computed(() => (appConfig.admin as Record<string, unknown> | undefined)?.themePanel === true)
 
-// 布局配置：顶栏高度、标签页样式与位置（对齐 Art Design Pro 布局）
+// 快速入口：admin.header.fastEnter === false 时隐藏；没有可用入口时也自动隐藏
+const { entries: fastEnterEntries } = useFastEnter()
+const showFastEnter = computed(() => {
+  const header = (appConfig.admin as Record<string, unknown> | undefined)?.header as { fastEnter?: boolean } | undefined
+  return header?.fastEnter !== false && fastEnterEntries.value.length > 0
+})
+
+// 布局配置：标签页样式与位置（对齐 Art Design Pro 布局）
 const layoutConfig = computed(() => ((appConfig.admin as Record<string, unknown> | undefined)?.layout || {}) as {
-  headerHeight?: number
-  tabHeight?: number
   tabStyle?: 'line' | 'card' | 'google'
   stickyTab?: boolean
   pageTransition?: 'fade' | 'slide-left' | 'none'
 })
-const headerHeight = computed(() => layoutConfig.value.headerHeight ?? 60)
+// 顶栏 / 标签栏高度跟随界面密度缩放（基础值仍由 admin.layout 配置）
+const headerHeight = computed(() => settingsStore.headerHeight)
+const tabHeight = computed(() => settingsStore.tabHeight)
 const stickyTab = computed(() => layoutConfig.value.stickyTab !== false)
-const tabHeight = computed(() => layoutConfig.value.tabHeight ?? 40)
 // 标签页样式：优先取设置面板的运行时选择，未设置时回退到 app.config 静态配置
 const tabStyle = computed(() => settingsStore.tabStyle)
 
